@@ -3,7 +3,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { SymbolWeight } from 'expo-symbols';
 import React from 'react';
-import { OpaqueColorValue, StyleProp, ViewStyle } from 'react-native';
+import { OpaqueColorValue, StyleProp, ViewStyle, TextStyle } from 'react-native';
 
 // Add your SFSymbol to MaterialIcons mappings here.
 const MAPPING = {
@@ -13,6 +13,24 @@ const MAPPING = {
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+  'chevron.left': 'chevron-left',
+  'message.fill': 'chat',
+  'magnifyingglass': 'search',
+  'xmark.circle.fill': 'cancel',
+  'xmark': 'close',
+  'plus.circle.fill': 'add-circle',
+  'square.and.pencil': 'edit',
+  'person.circle.fill': 'account-circle',
+  'gear': 'settings',
+  'bell.fill': 'notifications',
+  'lock.fill': 'lock',
+  'arrow.right.square.fill': 'exit-to-app',
+  'arrow.up.circle.fill': 'arrow-upward',
+  'checkmark.circle.fill': 'check-circle',
+  'person.fill': 'person',
+  'clock': 'schedule',
+  'checkmark': 'check',
+  'exclamationmark.circle': 'error',
 } as Partial<
   Record<
     import('expo-symbols').SymbolViewProps['name'],
@@ -39,5 +57,5 @@ export function IconSymbol({
   style?: StyleProp<ViewStyle>;
   weight?: SymbolWeight;
 }) {
-  return <MaterialIcons color={color} size={size} name={MAPPING[name]} style={style} />;
+  return <MaterialIcons color={color} size={size} name={MAPPING[name]} style={style as unknown as TextStyle} />;
 }
