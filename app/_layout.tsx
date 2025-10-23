@@ -7,7 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { AppProvider, useAppContext } from '@/hooks/AppContext';
+import { AppProvider, useIsLoggedIn } from '@/contexts/AppProvider';
 import { DrizzleStudioDevTool } from '@/database/DrizzleStudio';
 
 SplashScreen.preventAutoHideAsync();
@@ -32,7 +32,12 @@ function useProtectedRoute(isLoggedIn: boolean, loading: boolean) {
 }
 
 function RootLayoutNav() {
-  const { isLoggedIn, loading } = useAppContext();
+  // Hook optimizado que solo suscribe a isLoggedIn
+  // No se re-renderiza cuando cambia users, chats, etc
+  const isLoggedIn = useIsLoggedIn();
+  const loading = false; // DatabaseProvider ya maneja loading state
+
+  // ImageStorage se encarga automáticamente de la limpieza en segundo plano
 
   // Call the hook unconditionally
   useProtectedRoute(isLoggedIn, loading);
