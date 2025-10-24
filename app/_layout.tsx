@@ -1,16 +1,59 @@
-import React, { useEffect } from 'react';
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack, usePathname, useSegments, useRouter } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import React, { useEffect, useState } from "react";
+import {
+  DarkTheme,
+  DefaultTheme,
+  ThemeProvider,
+} from "@react-navigation/native";
+import { useFonts } from "expo-font";
+import { Stack, useSegments, useRouter } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import "react-native-reanimated";
 
-import { useColorScheme } from '@/hooks/useColorScheme';
-import { AppProvider, useAppContext } from '@/hooks/AppContext';
-import { DrizzleStudioDevTool } from '@/database/DrizzleStudio';
+import { useColorScheme } from "@/shared/hooks/useColorScheme";
+import { AppProvider } from "@/shared/Context/AppProvider";
+import { useAuth } from "@/shared/hooks/useAuth";
+import { DrizzleStudioDevTool } from "@/database/DrizzleStudio";
+import { View, StyleSheet } from "react-native";
+import { ThemedText } from "@/shared/components/ThemedText";
+import { HelloWave } from "@/shared/components/HelloWave";
+import { ToastProvider } from "@/shared/components/Toast";
+import { useThemeColor } from "@/src/shared/hooks/useThemeColor";
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.hideAsync();
+
+function CustomSplashScreen() {
+  const backgroundColor = useThemeColor({}, "background");
+  const textColor = useThemeColor({}, "text");
+
+  return (
+    <View style={[styles.splashContainer, { backgroundColor }]}>
+      <HelloWave />
+      <ThemedText style={[styles.splashText, { color: textColor }]}>
+        Chat App
+      </ThemedText>
+      <ThemedText style={{ color: textColor, opacity: 0.7, marginTop: 10 }}>
+        Conectando...
+      </ThemedText>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  splashContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 20,
+  },
+  splashText: {
+    fontSize: 32,
+    fontWeight: "bold",
+    marginTop: 30,
+    paddingTop: 30,
+    textAlign: "center",
+  },
+});
 
 function useProtectedRoute(isLoggedIn: boolean, loading: boolean) {
   const segments = useSegments();
@@ -18,21 +61,21 @@ function useProtectedRoute(isLoggedIn: boolean, loading: boolean) {
 
   useEffect(() => {
     if (loading) return; // Don't redirect during loading
-    
-    const inAuthGroup = segments[0] === 'login';
-    
+
+    const inAuthGroup = segments[0] === "login";
+
     if (!isLoggedIn && !inAuthGroup) {
       // Redirect to the login page if not logged in
-      router.replace('/login');
+      router.replace("/login");
     } else if (isLoggedIn && inAuthGroup) {
       // Redirect to the home page if logged in and trying to access login page
-      router.replace('/(tabs)');
+      router.replace("/(tabs)");
     }
   }, [isLoggedIn, segments, loading]);
 }
 
 function RootLayoutNav() {
-  const { isLoggedIn, loading } = useAppContext();
+  const { isLoggedIn, loading } = useAuth();
 
   // Call the hook unconditionally
   useProtectedRoute(isLoggedIn, loading);
@@ -41,14 +84,11 @@ function RootLayoutNav() {
     <>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen 
-          name="login" 
-          options={{ headerShown: false, gestureEnabled: false }} 
+        <Stack.Screen
+          name="login"
+          options={{ headerShown: false, gestureEnabled: false }}
         />
-        <Stack.Screen 
-          name="ChatRoom" 
-          options={{ headerShown: true }} 
-        />
+        <Stack.Screen name="ChatRoom" options={{ headerShown: true }} />
         <Stack.Screen name="+not-found" />
       </Stack>
       {__DEV__ && <DrizzleStudioDevTool />}
@@ -59,24 +99,29 @@ function RootLayoutNav() {
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
+    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
+  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
     if (loaded) {
-      SplashScreen.hideAsync();
+      setTimeout(() => {
+        setShowSplash(false);
+      }, 2000);
     }
   }, [loaded]);
 
-  if (!loaded) {
-    return null;
+  if (!loaded || showSplash) {
+    return <CustomSplashScreen />;
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
       <AppProvider>
-        <RootLayoutNav />
-        <StatusBar style="auto" />
+        <ToastProvider>
+          <RootLayoutNav />
+          <StatusBar style="auto" />
+        </ToastProvider>
       </AppProvider>
     </ThemeProvider>
   );

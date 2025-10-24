@@ -1,22 +1,11 @@
-import React from 'react';
-import { StyleSheet, FlatList, SafeAreaView } from 'react-native';
-import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { useAppContext } from '@/hooks/AppContext';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { UserListItem } from '@/components/UserListItem';
+import React from "react";
+import { StyleSheet, SafeAreaView } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { ThemedText } from "@/shared/components/ThemedText";
+import { ThemedView } from "@/shared/components/ThemedView";
+import { LoginContainer } from "@/modules/user/containers/LoginContainer";
 
 export default function LoginScreen() {
-  const { users, login } = useAppContext();
-  const router = useRouter();
-
-  const handleUserSelect = (userId: string) => {
-    if (login(userId)) {
-      router.replace('/(tabs)');
-    }
-  };
-
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar style="auto" />
@@ -27,18 +16,8 @@ export default function LoginScreen() {
             Select a user to continue
           </ThemedText>
         </ThemedView>
-        
-        <FlatList
-          data={users}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <UserListItem
-              user={item}
-              onSelect={() => handleUserSelect(item.id)}
-            />
-          )}
-          contentContainerStyle={styles.listContainer}
-        />
+
+        <LoginContainer />
       </ThemedView>
     </SafeAreaView>
   );
@@ -53,16 +32,16 @@ const styles = StyleSheet.create({
     paddingTop: 20,
   },
   header: {
-    alignItems: 'center',
+    alignItems: "center",
     padding: 20,
     marginBottom: 20,
   },
   subtitle: {
     marginTop: 10,
     fontSize: 16,
-    color: '#8F8F8F',
+    color: "#8F8F8F",
   },
   listContainer: {
     paddingBottom: 20,
   },
-}); 
+});
