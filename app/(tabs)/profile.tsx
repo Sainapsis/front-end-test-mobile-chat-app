@@ -1,19 +1,18 @@
 import React from 'react';
 import { StyleSheet, Pressable, SafeAreaView } from 'react-native';
-import { useRouter } from 'expo-router';
-import { useAppContext } from '@/hooks/AppContext';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { Avatar } from '@/components/Avatar';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import { useAppContext } from '@/shared/hooks/AppContext';
+import { ThemedText } from '@/shared/components/ThemedText';
+import { ThemedView } from '@/shared/components/ThemedView';
+import { Avatar } from '@/shared/components/Avatar';
+import { IconSymbol } from '@/shared/components/ui/IconSymbol';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
   const { currentUser, logout } = useAppContext();
-  const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   const handleLogout = () => {
     logout();
-    // The navigation to login will be handled by the useProtectedRoute hook in _layout.tsx
   };
 
   if (!currentUser) {
@@ -26,7 +25,7 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ThemedView style={styles.container}>
+      <ThemedView style={[styles.container, { paddingTop: insets.top }]}>
         <ThemedView style={styles.profileHeader}>
           <Avatar user={currentUser} size={100} />
           <ThemedView style={styles.profileInfo}>
@@ -36,21 +35,21 @@ export default function ProfileScreen() {
             </ThemedText>
           </ThemedView>
         </ThemedView>
-        
+
         <ThemedView style={styles.section}>
           <ThemedText type="subtitle">Account Information</ThemedText>
-          
+
           <ThemedView style={styles.infoRow}>
             <ThemedText style={styles.infoLabel}>ID:</ThemedText>
             <ThemedText>{currentUser.id}</ThemedText>
           </ThemedView>
-          
+
           <ThemedView style={styles.infoRow}>
             <ThemedText style={styles.infoLabel}>Full Name:</ThemedText>
             <ThemedText>{currentUser.name}</ThemedText>
           </ThemedView>
         </ThemedView>
-        
+
         <ThemedView style={styles.buttonContainer}>
           <Pressable style={styles.logoutButton} onPress={handleLogout}>
             <IconSymbol name="arrow.right.square" size={20} color="#FFFFFF" />
@@ -68,7 +67,6 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    paddingTop: 60,
   },
   loadingContainer: {
     flex: 1,

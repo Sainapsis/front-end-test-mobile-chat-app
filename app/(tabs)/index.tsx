@@ -1,43 +1,94 @@
-import React, { useState } from 'react';
-import { FlatList, StyleSheet, Pressable, Modal } from 'react-native';
-import { useAppContext } from '@/hooks/AppContext';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { ChatListItem } from '@/components/ChatListItem';
-import { UserListItem } from '@/components/UserListItem';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import React, { useState, useCallback, useMemo } from 'react';
+import { FlatList, StyleSheet, Pressable, Modal, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
+import { useAppContext } from '@/shared/hooks/AppContext';
+import { ThemedText } from '@/shared/components/ThemedText';
+import { ThemedView } from '@/shared/components/ThemedView';
+import { ChatListItem } from '@/shared/components/ChatListItem';
+import { UserListItem } from '@/shared/components/UserListItem';
+import { IconSymbol } from '@/shared/components/ui/IconSymbol';
+import { useGetAllUsers } from '@/shared/hooks/users/useGetAllUsers';
+import { useUserListActions } from '@/shared/hooks/chats/useUserListActions';
+import { router } from 'expo-router';
+import { ChatListItemType } from '@/shared/services/chat';
+import { useGetChatList } from '@/shared/hooks/chats/useGetChatList';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ChatsScreen() {
-  const { currentUser, users, chats, createChat } = useAppContext();
+  const { currentUser } = useAppContext();
+  const { users } = useGetAllUsers();
+  const { createChatMutation } = useUserListActions();
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const { chats, isLoading } = useGetChatList(searchQuery);
+  const insets = useSafeAreaInsets();
 
-  const toggleUserSelection = (userId: string) => {
+
+
+  const toggleUserSelection = useCallback((userId: string) => {
     if (selectedUsers.includes(userId)) {
       setSelectedUsers(selectedUsers.filter(id => id !== userId));
     } else {
       setSelectedUsers([...selectedUsers, userId]);
     }
-  };
+  }, [selectedUsers]);
 
-  const handleCreateChat = () => {
+  const handleCreateChat = useCallback(() => {
     if (currentUser && selectedUsers.length > 0) {
       const participants = [currentUser.id, ...selectedUsers];
-      createChat(participants);
+
+      const existingChat = chats.find((chat: ChatListItemType) => {
+        const chatParticipantIds = chat.participants.map((p: { id: string | null }) => p.id).filter(Boolean) as string[];
+
+        return chatParticipantIds.length === participants.length &&
+          chatParticipantIds.every((id: string) => participants.includes(id));
+      });
+
+      if (existingChat) {
+        setModalVisible(false);
+        setSelectedUsers([]);
+        router.push(`/ChatRoom?chatId=${existingChat.id}`);
+        return;
+      }
+
+      createChatMutation.mutate(participants);
       setModalVisible(false);
       setSelectedUsers([]);
     }
+  }, [currentUser, selectedUsers, createChatMutation]);
+
+  const getItemLayout = (data: any, index: number) => ({
+    length: 74, // Fixed height for chat list items
+    offset: 74 * index,
+    index,
+  });
+
+  const handleSearch = (text: string) => {
+    setSearchQuery(text);
   };
 
-  const renderEmptyComponent = () => (
+  const renderEmptyComponent = useCallback(() => (
     <ThemedView style={styles.emptyContainer}>
       <ThemedText style={styles.emptyText}>No chats yet</ThemedText>
       <ThemedText>Tap the + button to start a new conversation</ThemedText>
     </ThemedView>
-  );
+  ), []);
+
+  const keyExtractor = (item: any) => item.id;
+
+  const renderChatItem = useCallback(({ item }: { item: ChatListItemType }) => (
+    <ChatListItem
+      chat={item}
+      currentUserId={currentUser?.id || ''}
+      users={users}
+      unreadCount={item.unreadCount}
+      searchQuery={searchQuery}
+    />
+  ), [currentUser?.id, users, searchQuery]);
+
 
   return (
-    <ThemedView style={styles.container}>
+    <ThemedView style={[styles.container, { paddingTop: insets.top }]}>
       <ThemedView style={styles.header}>
         <ThemedText type="title">Chats</ThemedText>
         <Pressable
@@ -48,19 +99,28 @@ export default function ChatsScreen() {
         </Pressable>
       </ThemedView>
 
-      <FlatList
-        data={chats}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <ChatListItem
-            chat={item}
-            currentUserId={currentUser?.id || ''}
-            users={users}
-          />
-        )}
-        ListEmptyComponent={renderEmptyComponent}
-        contentContainerStyle={styles.listContainer}
+      <TextInput
+        placeholder="Search chats"
+        style={styles.searchInput}
+        // value={searchQuery}
+        onChangeText={handleSearch}
+
       />
+
+      {isLoading ? <ThemedText>Loading...</ThemedText> : <>
+
+        <FlatList
+          data={chats}
+          keyExtractor={keyExtractor}
+          renderItem={renderChatItem}
+          getItemLayout={getItemLayout}
+          initialNumToRender={10}
+          maxToRenderPerBatch={5}
+          windowSize={10}
+          removeClippedSubviews={true}
+          ListEmptyComponent={renderEmptyComponent}
+          contentContainerStyle={styles.listContainer}
+        /></>}
 
       <Modal
         animationType="slide"
@@ -71,7 +131,11 @@ export default function ChatsScreen() {
           setSelectedUsers([]);
         }}
       >
-        <ThemedView style={styles.modalContainer}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modalContainer}
+          keyboardVerticalOffset={insets.top}
+        >
           <ThemedView style={styles.modalContent}>
             <ThemedView style={styles.modalHeader}>
               <ThemedText type="subtitle">New Chat</ThemedText>
@@ -98,6 +162,7 @@ export default function ChatsScreen() {
                 />
               )}
               style={styles.userList}
+              keyboardShouldPersistTaps="handled"
             />
 
             <Pressable
@@ -113,7 +178,7 @@ export default function ChatsScreen() {
               </ThemedText>
             </Pressable>
           </ThemedView>
-        </ThemedView>
+        </KeyboardAvoidingView>
       </Modal>
     </ThemedView>
   );
@@ -122,7 +187,6 @@ export default function ChatsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 60,
   },
   header: {
     flexDirection: 'row',
@@ -149,6 +213,23 @@ const styles = StyleSheet.create({
     padding: 20,
     marginTop: 40,
   },
+  searchButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 122, 255, 0.1)',
+  },
+  searchInput: {
+    height: 40,
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: '#E1E1E1',
+    marginHorizontal: 20,
+    marginBottom: 10,
+  },
   emptyText: {
     fontSize: 18,
     fontWeight: 'bold',
@@ -159,6 +240,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    paddingTop: 0,
   },
   modalContent: {
     width: '90%',
