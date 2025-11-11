@@ -6,7 +6,7 @@ import { HapticTab } from "@/src/presentation/components/HapticTab";
 import { IconSymbol } from "@/src/presentation/components/ui/IconSymbol";
 import TabBarBackground from "@/src/presentation/components/ui/TabBarBackground";
 import { Colors } from "@/src/presentation/constants/Colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
+import { useColorScheme } from "@/src/presentation/hooks/useColorScheme";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();

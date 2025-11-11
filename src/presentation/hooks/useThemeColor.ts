@@ -4,7 +4,7 @@
  */
 
 import { Colors } from "@/src/presentation/constants/Colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
+import { useColorScheme } from "@/src/presentation/hooks/useColorScheme";
 
 export function useThemeColor(
   props: { light?: string; dark?: string },
