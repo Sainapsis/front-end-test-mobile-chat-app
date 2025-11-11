@@ -4,8 +4,8 @@ import { StyleSheet, TouchableOpacity } from "react-native";
 import { ThemedText } from "@/src/presentation/components/ThemedText";
 import { ThemedView } from "@/src/presentation/components/ThemedView";
 import { IconSymbol } from "@/src/presentation/components/ui/IconSymbol";
-import { Colors } from "@/constants/Colors";
-import { useColorScheme } from "@/hooks/useColorScheme";
+import { Colors } from "@/src/presentation/constants/Colors";
+import { useColorScheme } from "@/src/presentation/hooks/useColorScheme";
 
 export function Collapsible({
   children,

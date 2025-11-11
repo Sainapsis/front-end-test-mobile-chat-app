@@ -2,7 +2,7 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import { ThemedText } from "./ThemedText";
 import { Message } from "@/src/presentation/hooks/useChats";
-import { useColorScheme } from "@/hooks/useColorScheme";
+import { useColorScheme } from "@/src/presentation/hooks/useColorScheme";
 import { getMessageOverallStatus } from "@/src/core/chats/domain/message";
 import { formatTime } from "@/src/presentation/utils/date-formatter";
 
