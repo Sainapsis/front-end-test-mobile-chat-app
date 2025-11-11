@@ -3,11 +3,11 @@ import { FlatList, StyleSheet, Pressable, Modal } from "react-native";
 import { useCurrentUser } from "@/src/presentation/hooks/useAuth";
 import { useUsers } from "@/src/presentation/hooks/useUsers";
 import { useChats } from "@/src/presentation/hooks/useChats";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
-import { ChatListItem } from "@/components/ChatListItem";
-import { UserListItem } from "@/components/UserListItem";
-import { IconSymbol } from "@/components/ui/IconSymbol";
+import { ThemedText } from "@/src/presentation/components/ThemedText";
+import { ThemedView } from "@/src/presentation/components/ThemedView";
+import { ChatListItem } from "@/src/presentation/components/ChatListItem";
+import { UserListItem } from "@/src/presentation/components/UserListItem";
+import { IconSymbol } from "@/src/presentation/components/ui/IconSymbol";
 
 export default function ChatsScreen() {
   const currentUser = useCurrentUser();

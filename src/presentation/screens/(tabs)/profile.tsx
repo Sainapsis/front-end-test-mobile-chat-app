@@ -1,10 +1,10 @@
 import React from "react";
 import { StyleSheet, Pressable, SafeAreaView } from "react-native";
 import { useCurrentUser, useLogout } from "@/src/presentation/hooks/useAuth";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
-import { Avatar } from "@/components/Avatar";
-import { IconSymbol } from "@/components/ui/IconSymbol";
+import { ThemedText } from "@/src/presentation/components/ThemedText";
+import { ThemedView } from "@/src/presentation/components/ThemedView";
+import { Avatar } from "@/src/presentation/components/Avatar";
+import { IconSymbol } from "@/src/presentation/components/ui/IconSymbol";
 
 export default function ProfileScreen() {
   const currentUser = useCurrentUser();

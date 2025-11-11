@@ -2,9 +2,9 @@ import React from "react";
 import { StyleSheet, FlatList, SafeAreaView } from "react-native";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
-import { UserListItem } from "@/components/UserListItem";
+import { ThemedText } from "@/src/presentation/components/ThemedText";
+import { ThemedView } from "@/src/presentation/components/ThemedView";
+import { UserListItem } from "@/src/presentation/components/UserListItem";
 import { useLogin } from "@/src/presentation/hooks/useAuth";
 import { useUsers } from "@/src/presentation/hooks/useUsers";
 

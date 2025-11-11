@@ -19,11 +19,11 @@ import { StatusBar } from "expo-status-bar";
 import { useCurrentUser } from "@/src/presentation/hooks/useAuth";
 import { useUsers } from "@/src/presentation/hooks/useUsers";
 import { useChats } from "@/src/presentation/hooks/useChats";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
-import { MessageBubble } from "@/components/MessageBubble";
-import { Avatar } from "@/components/Avatar";
-import { IconSymbol } from "@/components/ui/IconSymbol";
+import { ThemedText } from "@/src/presentation/components/ThemedText";
+import { ThemedView } from "@/src/presentation/components/ThemedView";
+import { MessageBubble } from "@/src/presentation/components/MessageBubble";
+import { Avatar } from "@/src/presentation/components/Avatar";
+import { IconSymbol } from "@/src/presentation/components/ui/IconSymbol";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Message } from "@/src/core/chats/domain/message";
 import {
