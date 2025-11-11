@@ -1,20 +1,19 @@
-import React, {
-  useState,
-  useRef,
-  useEffect,
-  useMemo,
-  useCallback,
-} from "react";
+import React, { useRef, useMemo, useCallback } from "react";
 import {
   View,
   StyleSheet,
   FlatList,
-  TextInput,
   Pressable,
   KeyboardAvoidingView,
   Platform,
+  InteractionManager,
 } from "react-native";
-import { useLocalSearchParams, Stack, useRouter } from "expo-router";
+import {
+  useLocalSearchParams,
+  Stack,
+  useRouter,
+  useFocusEffect,
+} from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useCurrentUser } from "@/src/presentation/hooks/useAuth";
 import { useUsers } from "@/src/presentation/hooks/useUsers";
@@ -23,26 +22,25 @@ import { ThemedText } from "@/src/presentation/components/ThemedText";
 import { ThemedView } from "@/src/presentation/components/ThemedView";
 import { MessageBubble } from "@/src/presentation/components/MessageBubble";
 import { IconSymbol } from "@/src/presentation/components/ui/IconSymbol";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Message } from "@/src/core/chats/domain/message";
 import {
   getChatParticipants,
   getChatName,
 } from "@/src/presentation/utils/chat-helpers";
 import { Avatar } from "@/src/presentation/components/Avatar";
+import { ChatInput } from "../components/ChatInput";
 
 const KEYBOARD_OFFSET_IOS = 80;
 const KEYBOARD_OFFSET_ANDROID = 20;
 
 export default function ChatRoomScreen() {
-  const insets = useSafeAreaInsets();
   const { chatId } = useLocalSearchParams<{ chatId: string }>();
+
   const currentUser = useCurrentUser();
   const { users } = useUsers();
   const { chats, sendMessage, markMessagesAsRead } = useChats(
     currentUser?.id || null
   );
-  const [messageText, setMessageText] = useState("");
   const flatListRef = useRef<FlatList>(null);
   const router = useRouter();
 
@@ -70,12 +68,14 @@ export default function ChatRoomScreen() {
     };
   }, [chats, chatId, currentUser?.id, users]);
 
-  const handleSendMessage = useCallback(() => {
-    if (messageText.trim() && currentUser && chat) {
-      sendMessage(chat.id, messageText.trim(), currentUser.id);
-      setMessageText("");
-    }
-  }, [messageText, currentUser, chat, sendMessage]);
+  const handleSendMessage = useCallback(
+    (message: string) => {
+      if (message.trim() && currentUser && chat) {
+        sendMessage(chat.id, message.trim(), currentUser.id);
+      }
+    },
+    [currentUser, chat, sendMessage]
+  );
 
   const renderMessage = useCallback(
     ({ item }: { item: Message }) => (
@@ -88,17 +88,25 @@ export default function ChatRoomScreen() {
     [currentUser?.id]
   );
 
-  useEffect(() => {
-    if (chatId && currentUser?.id && markMessagesAsRead) {
-      markMessagesAsRead(chatId);
-    }
-  }, [chatId, currentUser?.id, markMessagesAsRead]);
+  useFocusEffect(
+    useCallback(() => {
+      if (chatId && currentUser?.id && markMessagesAsRead) {
+        markMessagesAsRead(chatId);
+      }
+    }, [chatId, currentUser?.id, markMessagesAsRead])
+  );
 
-  useEffect(() => {
-    if (chat?.messages.length && flatListRef.current) {
-      setTimeout(() => {
-        flatListRef.current?.scrollToEnd({ animated: true });
-      }, 100);
+  const handleContentSizeChange = useCallback(() => {
+    InteractionManager.runAfterInteractions(() => {
+      flatListRef.current?.scrollToEnd({ animated: true });
+    });
+  }, []);
+
+  const handleLayout = useCallback(() => {
+    if (chat?.messages.length) {
+      InteractionManager.runAfterInteractions(() => {
+        flatListRef.current?.scrollToEnd({ animated: false });
+      });
     }
   }, [chat?.messages.length]);
 
@@ -109,7 +117,7 @@ export default function ChatRoomScreen() {
       </ThemedView>
     );
   }
-
+  console.log("first", 1);
   return (
     <KeyboardAvoidingView
       style={styles.container}
@@ -140,8 +148,10 @@ export default function ChatRoomScreen() {
       <FlatList
         ref={flatListRef}
         data={chat.messages}
-        keyExtractor={(item) => item.id}
+        onLayout={handleLayout}
         renderItem={renderMessage}
+        keyExtractor={(item) => item.id}
+        onContentSizeChange={handleContentSizeChange}
         contentContainerStyle={styles.messagesContainer}
         ListEmptyComponent={() => (
           <ThemedView style={styles.emptyContainer}>
@@ -152,34 +162,7 @@ export default function ChatRoomScreen() {
         keyboardShouldPersistTaps="handled"
       />
 
-      <ThemedView
-        style={[
-          styles.inputContainer,
-          Platform.OS === "ios" && { paddingBottom: insets.bottom },
-        ]}
-      >
-        <TextInput
-          style={styles.input}
-          value={messageText}
-          onChangeText={setMessageText}
-          placeholder="Type a message..."
-          multiline
-          maxLength={1000}
-          returnKeyType="send"
-          blurOnSubmit={false}
-          onSubmitEditing={handleSendMessage}
-        />
-        <Pressable
-          style={[
-            styles.sendButton,
-            !messageText.trim() && styles.disabledButton,
-          ]}
-          onPress={handleSendMessage}
-          disabled={!messageText.trim()}
-        >
-          <IconSymbol name="arrow.up.circle.fill" size={32} color="#007AFF" />
-        </Pressable>
-      </ThemedView>
+      <ChatInput onSend={handleSendMessage} />
     </KeyboardAvoidingView>
   );
 }
@@ -207,28 +190,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 20,
-  },
-  inputContainer: {
-    flexDirection: "row",
-    padding: 10,
-    alignItems: "flex-end",
-    borderTopWidth: 1,
-    borderTopColor: "#E1E1E1",
-  },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: "#E1E1E1",
-    borderRadius: 20,
-    padding: 10,
-    maxHeight: 100,
-    backgroundColor: "#F9F9F9",
-  },
-  sendButton: {
-    marginLeft: 10,
-    marginBottom: 5,
-  },
-  disabledButton: {
-    opacity: 0.5,
   },
 });
