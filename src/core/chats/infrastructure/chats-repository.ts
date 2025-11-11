@@ -10,7 +10,7 @@ import type {
   SendMessageDto,
 } from "../domain/chats-repository";
 import type { Chat } from "../domain/chat";
-import type { Message } from "../domain/message";
+import type { Message, MessageStatus } from "../domain/message";
 import type { DrizzleDB } from "@/src/config/database/db";
 
 export class DrizzleChatsRepository implements ChatsRepository {
@@ -98,7 +98,7 @@ export class DrizzleChatsRepository implements ChatsRepository {
       const chatMessages = messagesMap.get(m.chatId) || [];
       const statusInfo = (statusByMessageId.get(m.id) || []).map((s) => ({
         userId: s.userId,
-        status: s.status as "sent" | "delivered" | "read",
+        status: s.status,
         updatedAt: s.updatedAt,
       }));
 
@@ -176,10 +176,7 @@ export class DrizzleChatsRepository implements ChatsRepository {
       messageId,
       userId: p.userId,
 
-      status: (p.userId === dto.senderId ? "read" : "sent") as
-        | "sent"
-        | "delivered"
-        | "read",
+      status: (p.userId === dto.senderId ? "read" : "sent") as MessageStatus,
       updatedAt: timestamp,
     }));
 
@@ -189,7 +186,7 @@ export class DrizzleChatsRepository implements ChatsRepository {
 
     const statusInfo = statusEntries.map((s) => ({
       userId: s.userId,
-      status: s.status as "sent" | "delivered" | "read",
+      status: s.status as "sent" | "read",
       updatedAt: s.updatedAt,
     }));
 

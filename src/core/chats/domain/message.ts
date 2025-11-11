@@ -1,4 +1,4 @@
-export type MessageStatus = "sent" | "delivered" | "read";
+export type MessageStatus = "sent" | "read";
 
 export interface MessageStatusInfo {
   userId: string;
@@ -37,13 +37,6 @@ export function getMessageOverallStatus(
   const allRead = recipientStatuses.every((s) => s.status === "read");
   if (allRead) {
     return "read";
-  }
-
-  const allDelivered = recipientStatuses.every(
-    (s) => s.status === "delivered" || s.status === "read"
-  );
-  if (allDelivered) {
-    return "delivered";
   }
 
   return "sent";

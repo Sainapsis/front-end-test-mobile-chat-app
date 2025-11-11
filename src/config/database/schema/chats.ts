@@ -28,7 +28,7 @@ export const messageStatus = sqliteTable("message_status", {
     .notNull()
     .references(() => messages.id),
   userId: text("user_id").notNull(),
-  status: text("status", { enum: ["sent", "delivered", "read"] })
+  status: text("status", { enum: ["sent", "read"] })
     .notNull()
     .default("sent"),
   updatedAt: integer("updated_at").notNull(),

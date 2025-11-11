@@ -32,8 +32,6 @@ export function MessageBubble({
             ✓✓
           </ThemedText>
         );
-      case "delivered":
-        return <ThemedText style={styles.statusIcon}>✓✓</ThemedText>;
       case "sent":
         return <ThemedText style={styles.statusIcon}>✓</ThemedText>;
       default:

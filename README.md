@@ -61,11 +61,11 @@ Please make sure to **document your task selection, implementation details, and 
 - [ ] Add media sharing capabilities (photos preferably, with a optimized/compressed preview instead of the original image)
 - [x] Add read receipts for messages along with status indicators (sent, read)
   - ✅ Created `message_status` table in database schema
-  - ✅ Implemented MessageStatus domain types (sent, delivered, read)
+  - ✅ Implemented MessageStatus domain types (sent, read)
   - ✅ Added `getMessageOverallStatus` utility function
   - ✅ Updated repository to track status per participant
   - ✅ Implemented `markMessagesAsRead` use case
-  - ✅ Added UI checkmarks: ✓ (sent), ✓✓ (delivered), ✓✓ blue (read)
+  - ✅ Added UI checkmarks: ✓ (sent), ✓✓ blue (read)
   - ✅ Auto-mark messages as read when user opens chat
 - [ ] Add message deletion and editing
 - [ ] Implement message search functionality
