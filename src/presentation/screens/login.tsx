@@ -1,19 +1,22 @@
-import React from 'react';
-import { StyleSheet, FlatList, SafeAreaView } from 'react-native';
-import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { useAppContext } from '@/hooks/AppContext';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { UserListItem } from '@/components/UserListItem';
+import React from "react";
+import { StyleSheet, FlatList, SafeAreaView } from "react-native";
+import { useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { ThemedText } from "@/components/ThemedText";
+import { ThemedView } from "@/components/ThemedView";
+import { UserListItem } from "@/components/UserListItem";
+import { useLogin } from "@/src/presentation/hooks/useAuth";
+import { useUsers } from "@/src/presentation/hooks/useUsers";
 
 export default function LoginScreen() {
-  const { users, login } = useAppContext();
+  const { users } = useUsers();
+  const login = useLogin(); // ✅ Referencia estable, no causa re-renders
   const router = useRouter();
 
-  const handleUserSelect = (userId: string) => {
-    if (login(userId)) {
-      router.replace('/(tabs)');
+  const handleUserSelect = async (userId: string) => {
+    if (await login(userId)) {
+      console.log("User logged in successfully");
+      router.replace("/(tabs)");
     }
   };
 
@@ -27,7 +30,7 @@ export default function LoginScreen() {
             Select a user to continue
           </ThemedText>
         </ThemedView>
-        
+
         <FlatList
           data={users}
           keyExtractor={(item) => item.id}
@@ -53,16 +56,16 @@ const styles = StyleSheet.create({
     paddingTop: 20,
   },
   header: {
-    alignItems: 'center',
+    alignItems: "center",
     padding: 20,
     marginBottom: 20,
   },
   subtitle: {
     marginTop: 10,
     fontSize: 16,
-    color: '#8F8F8F',
+    color: "#8F8F8F",
   },
   listContainer: {
     paddingBottom: 20,
   },
-}); 
+});
