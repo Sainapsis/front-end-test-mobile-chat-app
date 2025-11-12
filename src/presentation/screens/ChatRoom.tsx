@@ -231,9 +231,16 @@ export default function ChatRoomScreen() {
         data={filteredMessages}
         keyExtractor={(item) => item.id}
         renderItem={renderMessage}
-        contentContainerStyle={styles.messagesContainer}
+        contentContainerStyle={[
+          styles.messagesContainer,
+          { paddingBottom: 32 },
+        ]}
         onContentSizeChange={handleContentSizeChange}
         onLayout={handleLayout}
+        removeClippedSubviews={true}
+        initialNumToRender={20}
+        maxToRenderPerBatch={10}
+        windowSize={5}
         ListEmptyComponent={() => (
           <ThemedView style={styles.emptyContainer}>
             <ThemedText>
