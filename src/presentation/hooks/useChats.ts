@@ -117,11 +117,62 @@ export function useChats(currentUserId: string | null) {
     [currentUserId]
   );
 
+  const deleteMessage = useCallback(
+    async (messageId: string) => {
+      console.log("messageId", messageId);
+      if (!currentUserId) return;
+      try {
+        await chatsImplementation.deleteMessage(messageId, currentUserId);
+
+        // Optimized: Remove message from local state
+        setChats((prevChats) =>
+          prevChats.map((chat) => ({
+            ...chat,
+            messages: chat.messages.filter((msg) => msg.id !== messageId),
+          }))
+        );
+      } catch (error) {
+        console.error("Error deleting message:", error);
+        throw error;
+      }
+    },
+    [currentUserId]
+  );
+
+  const editMessage = useCallback(
+    async (messageId: string, newText: string) => {
+      if (!currentUserId) return;
+      try {
+        await chatsImplementation.editMessage(
+          messageId,
+          currentUserId,
+          newText
+        );
+
+        // Optimized: Update message in local state
+        setChats((prevChats) =>
+          prevChats.map((chat) => ({
+            ...chat,
+            messages: chat.messages.map((msg) =>
+              msg.id === messageId ? { ...msg, text: newText } : msg
+            ),
+          }))
+        );
+      } catch (error) {
+        console.error("Error editing message:", error);
+        throw error;
+      }
+    },
+    [currentUserId]
+  );
+
   return {
     chats,
     createChat,
     sendMessage,
     markMessagesAsRead,
     loading,
+    deleteMessage,
+    editMessage,
   };
 }
