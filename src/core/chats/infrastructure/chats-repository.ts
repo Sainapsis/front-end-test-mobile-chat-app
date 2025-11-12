@@ -198,6 +198,54 @@ export class DrizzleChatsRepository implements ChatsRepository {
       statusInfo,
     };
   }
+
+  async deleteMessage(messageId: string, userId: string): Promise<void> {
+    console.log("messageId -->", messageId);
+    const message = await this.db
+      .select()
+      .from(messages)
+      .where(eq(messages.id, messageId))
+      .limit(1);
+
+    if (message.length === 0) {
+      throw new Error("Message not found");
+    }
+
+    if (message[0].senderId !== userId) {
+      throw new Error("You can only delete your own messages");
+    }
+
+    await this.db
+      .delete(messageStatus)
+      .where(eq(messageStatus.messageId, messageId));
+
+    await this.db.delete(messages).where(eq(messages.id, messageId));
+  }
+
+  async editMessage(
+    messageId: string,
+    userId: string,
+    newText: string
+  ): Promise<void> {
+    const message = await this.db
+      .select()
+      .from(messages)
+      .where(eq(messages.id, messageId))
+      .limit(1);
+
+    if (message.length === 0) {
+      throw new Error("Message not found");
+    }
+
+    if (message[0].senderId !== userId) {
+      throw new Error("You can only edit your own messages");
+    }
+
+    await this.db
+      .update(messages)
+      .set({ text: newText })
+      .where(eq(messages.id, messageId));
+  }
 }
 
 export function createDbChatsRepository(db: DrizzleDB): ChatsRepository {

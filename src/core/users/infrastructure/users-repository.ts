@@ -4,10 +4,6 @@ import type { UsersRepository } from "../domain/users-repository";
 import type { User } from "../domain/user";
 import type { DrizzleDB } from "@/src/config/database/db";
 
-/**
- * Drizzle implementation of UsersRepository
- * Uses Dependency Injection for better testability and flexibility
- */
 export class DrizzleUsersRepository implements UsersRepository {
   constructor(private readonly db: DrizzleDB) {}
 

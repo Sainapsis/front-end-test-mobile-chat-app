@@ -29,11 +29,9 @@ export function DatabaseProvider({ children }: DatabaseProviderProps) {
 
       if (!isMounted) return;
 
-      if (result.success) {
-        setIsReady(true);
-      } else {
-        setError(result.error || new Error("Unknown database error"));
-      }
+      result.success
+        ? setIsReady(true)
+        : setError(result.error || new Error("Unknown database error"));
     }
 
     setupDatabase();
