@@ -38,48 +38,25 @@ Please make sure to **document your task selection, implementation details, and 
 ### Code Quality & Architecture
 
 - [x] Question the implementation of the architecture from the AppContext.ts, hooks, etc. Remember, this architecture was made by the IA with low to none suppervision, so dont extend actual code without thinking about it, instead refactor it to start using better practices for that you see fit. This is possible the most important thing to have in mind and you can implement it gradually (while attacking other tasks but questioning at all time what to refactor and what to extend as is.)
-  - ✅ Refactored to Clean Architecture with Domain, Application, Infrastructure, and Presentation layers
-  - ✅ Implemented Dependency Injection for repositories
-  - ✅ Separated concerns with Use Cases pattern
-  - ✅ Created proper interfaces and domain entities
-  - ✅ Implemented Zustand for state management with SQLite persistence
 
 ### Performance Improvements (extra points for anything regarding data management improvement since this is a offline first app and its important to use the localDb wisely)
 
 - [x] Optimize message list rendering with virtualization
-  - ✅ FlatList already implements virtualization natively
-  - ✅ Added useMemo and useCallback for performance optimization
 - [ ] Add pagination for loading older messages
 - [x] Optimize database queries and state management
-  - ✅ Fixed N+1 query problem using Drizzle's `inArray` for batch fetching
-  - ✅ Optimized message status queries with batch operations
-  - ✅ Implemented selective Zustand selectors to prevent unnecessary re-renders
 - [ ] Implement proper memory management for media content
 
 ### Feature Additions (rmember, we encourgae you to tackle just some challinging features instead of lots os easy ones, choose the difficult over easy the easy ones also to better showcase your skills)
 
 - [ ] Add media sharing capabilities (photos preferably, with a optimized/compressed preview instead of the original image)
 - [x] Add read receipts for messages along with status indicators (sent, read)
-  - ✅ Created `message_status` table in database schema
-  - ✅ Implemented MessageStatus domain types (sent, read)
-  - ✅ Added `getMessageOverallStatus` utility function
-  - ✅ Updated repository to track status per participant
-  - ✅ Implemented `markMessagesAsRead` use case
-  - ✅ Added UI checkmarks: ✓ (sent), ✓✓ blue (read)
-  - ✅ Auto-mark messages as read when user opens chat
-- [ ] Add message deletion and editing
-- [ ] Implement message search functionality
+- [x] Add message deletion and editing
+- [x] Implement message search functionality
 
 ### Bug Fixes
 
 - [x] Fix message ordering in chat rooms (newest messages should appear at the bottom, next to the input box)
-  - ✅ Verified messages are ordered chronologically in repository queries (`.orderBy(messages.timestamp)`)
-  - ✅ Added `scrollToEnd` with `useEffect` and `onContentSizeChange`
-  - ✅ Messages now display in natural chronological order
 - [x] Resolve keyboard or other components overlap issues on different device sizes
-  - ✅ Configured `KeyboardAvoidingView` with proper behavior for iOS/Android
-  - ✅ Implemented `useSafeAreaInsets` for dynamic padding
-  - ✅ Added proper `keyboardVerticalOffset` configuration
 
 ## Assessment Criteria
 
