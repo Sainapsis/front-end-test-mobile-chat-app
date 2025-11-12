@@ -181,7 +181,7 @@ export default function ChatRoomScreen() {
       </ThemedView>
     );
   }
-
+  console.log("Test");
   return (
     <KeyboardAvoidingView
       style={styles.container}

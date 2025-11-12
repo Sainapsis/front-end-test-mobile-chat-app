@@ -36,7 +36,7 @@ export function Avatar({ user, size = 40, showStatus = true }: AvatarProps) {
           },
         ]}
       >
-        <ThemedText style={[styles.initials, { fontSize: size * 0.4 }]}>
+        <ThemedText style={[styles.initials, { fontSize: 25 }]}>
           {initials}
         </ThemedText>
       </View>
