@@ -25,17 +25,13 @@ function useProtectedRoute(isLoggedIn: boolean, loading: boolean) {
   const router = useRouter();
 
   useEffect(() => {
-    if (loading) return; // Don't redirect during loading
+    if (loading) return;
 
     const inAuthGroup = segments[0] === "login";
 
     if (!isLoggedIn && !inAuthGroup) {
-      // Redirect to the login page if not logged in
-      console.log("Redirecting to login");
       router.replace("/login");
     } else if (isLoggedIn && inAuthGroup) {
-      // Redirect to the home page if logged in and trying to access login page
-      console.log("Redirecting to home");
       router.replace("/(tabs)");
     }
   }, [isLoggedIn, segments, loading]);

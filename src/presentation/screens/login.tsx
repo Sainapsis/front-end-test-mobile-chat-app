@@ -15,7 +15,6 @@ export default function LoginScreen() {
 
   const handleUserSelect = async (userId: string) => {
     if (await login(userId)) {
-      console.log("User logged in successfully");
       router.replace("/(tabs)");
     }
   };

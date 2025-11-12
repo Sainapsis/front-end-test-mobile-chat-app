@@ -119,7 +119,6 @@ export function useChats(currentUserId: string | null) {
 
   const deleteMessage = useCallback(
     async (messageId: string) => {
-      console.log("messageId", messageId);
       if (!currentUserId) return;
       try {
         await chatsImplementation.deleteMessage(messageId, currentUserId);

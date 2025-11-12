@@ -24,7 +24,6 @@ export const chatsImplementation: ChatsRepository = {
     return markMessagesAsReadUseCase(repository, chatId, userId);
   },
   deleteMessage: async (messageId: string, userId: string) => {
-    console.log("first", messageId);
     return deleteMessageUseCase(repository, messageId, userId);
   },
   editMessage: async (messageId: string, userId: string, newText: string) => {

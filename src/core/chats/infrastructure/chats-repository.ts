@@ -200,7 +200,6 @@ export class DrizzleChatsRepository implements ChatsRepository {
   }
 
   async deleteMessage(messageId: string, userId: string): Promise<void> {
-    console.log("messageId -->", messageId);
     const message = await this.db
       .select()
       .from(messages)
