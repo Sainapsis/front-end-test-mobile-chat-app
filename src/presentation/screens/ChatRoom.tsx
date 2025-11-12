@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useCallback } from "react";
+import React, { useState, useRef, useMemo, useCallback, memo } from "react";
 import {
   View,
   StyleSheet,
@@ -15,34 +15,48 @@ import {
   useFocusEffect,
 } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+
 import { useCurrentUser } from "@/src/presentation/hooks/useAuth";
 import { useUsers } from "@/src/presentation/hooks/useUsers";
 import { useChats } from "@/src/presentation/hooks/useChats";
-import { ThemedText } from "@/src/presentation/components/ThemedText";
-import { ThemedView } from "@/src/presentation/components/ThemedView";
-import { MessageBubble } from "@/src/presentation/components/MessageBubble";
-import { IconSymbol } from "@/src/presentation/components/ui/IconSymbol";
-import { Message } from "@/src/core/chats/domain/message";
+import { useChatMessages } from "@/src/presentation/hooks/useChatMessages";
+
 import {
   getChatParticipants,
   getChatName,
 } from "@/src/presentation/utils/chat-helpers";
-import { Avatar } from "@/src/presentation/components/Avatar";
+
+import { ThemedView } from "../components/ThemedView";
+import { ThemedText } from "../components/ThemedText";
+import { AnimatedSearchBar } from "../components/AnimatedSearchBar";
+import { Avatar } from "../components/Avatar";
+import { IconSymbol } from "../components/ui/IconSymbol";
+import {
+  MessageActionModal,
+  MessageActionModalRef,
+} from "../components/MessageActionModal";
+import { MessageBubble } from "../components/MessageBubble";
 import { ChatInput } from "../components/ChatInput";
+
+import type { Message } from "@/src/core/chats/domain/message";
 
 const KEYBOARD_OFFSET_IOS = 80;
 const KEYBOARD_OFFSET_ANDROID = 20;
 
 export default function ChatRoomScreen() {
+  const router = useRouter();
   const { chatId } = useLocalSearchParams<{ chatId: string }>();
 
   const currentUser = useCurrentUser();
   const { users } = useUsers();
-  const { chats, sendMessage, markMessagesAsRead } = useChats(
-    currentUser?.id || null
-  );
+  const { chats, sendMessage, markMessagesAsRead, deleteMessage, editMessage } =
+    useChats(currentUser?.id || null);
+
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
   const flatListRef = useRef<FlatList>(null);
-  const router = useRouter();
+  const messageActionModalRef = useRef<MessageActionModalRef>(null);
 
   const { chat, chatParticipants, chatName } = useMemo(() => {
     const foundChat = chats.find((c) => c.id === chatId);
@@ -68,6 +82,11 @@ export default function ChatRoomScreen() {
     };
   }, [chats, chatId, currentUser?.id, users]);
 
+  const { filteredMessages, debouncedSearchQuery } = useChatMessages({
+    messages: chat?.messages || [],
+    searchQuery,
+  });
+
   const handleSendMessage = useCallback(
     (message: string) => {
       if (message.trim() && currentUser && chat) {
@@ -77,15 +96,53 @@ export default function ChatRoomScreen() {
     [currentUser, chat, sendMessage]
   );
 
-  const renderMessage = useCallback(
-    ({ item }: { item: Message }) => (
-      <MessageBubble
-        message={item}
-        isCurrentUser={item.senderId === currentUser?.id}
-        currentUserId={currentUser?.id}
-      />
-    ),
+  const handleMessageLongPress = useCallback(
+    (message: Message) => {
+      const isCurrentUser = message.senderId === currentUser?.id;
+      messageActionModalRef.current?.open(message, isCurrentUser);
+    },
     [currentUser?.id]
+  );
+
+  const handleDeleteMessage = useCallback(
+    async (messageId: string) => {
+      try {
+        await deleteMessage(messageId);
+      } catch (error) {
+        console.error("Failed to delete message:", error);
+      }
+    },
+    [deleteMessage]
+  );
+
+  const handleEditMessage = useCallback(
+    async (messageId: string, newText: string) => {
+      try {
+        await editMessage(messageId, newText);
+      } catch (error) {
+        console.error("Failed to edit message:", error);
+      }
+    },
+    [editMessage]
+  );
+
+  const renderMessage = useCallback(
+    ({ item }: { item: Message }) => {
+      const isHighlighted =
+        debouncedSearchQuery.trim() &&
+        item.text.toLowerCase().includes(debouncedSearchQuery.toLowerCase());
+
+      return (
+        <MessageBubble
+          message={item}
+          isCurrentUser={item.senderId === currentUser?.id}
+          currentUserId={currentUser?.id}
+          onLongPress={() => handleMessageLongPress(item)}
+          isHighlighted={!!isHighlighted}
+        />
+      );
+    },
+    [currentUser?.id, debouncedSearchQuery, handleMessageLongPress]
   );
 
   useFocusEffect(
@@ -97,18 +154,25 @@ export default function ChatRoomScreen() {
   );
 
   const handleContentSizeChange = useCallback(() => {
-    InteractionManager.runAfterInteractions(() => {
-      flatListRef.current?.scrollToEnd({ animated: true });
-    });
-  }, []);
-
-  const handleLayout = useCallback(() => {
-    if (chat?.messages.length) {
+    if (!isSearching) {
       InteractionManager.runAfterInteractions(() => {
-        flatListRef.current?.scrollToEnd({ animated: false });
+        flatListRef.current?.scrollToEnd({ animated: true });
       });
     }
-  }, [chat?.messages.length]);
+  }, [isSearching]);
+
+  const handleLayout = useCallback(() => {
+    if (chat?.messages.length && !isSearching) {
+      flatListRef.current?.scrollToEnd({ animated: false });
+    }
+  }, [chat?.messages.length, isSearching]);
+
+  const handleToggleSearch = useCallback(() => {
+    setIsSearching((prev) => !prev);
+    if (isSearching) {
+      setSearchQuery("");
+    }
+  }, [isSearching]);
 
   if (!chat || !currentUser) {
     return (
@@ -129,33 +193,54 @@ export default function ChatRoomScreen() {
       <StatusBar style="auto" />
       <Stack.Screen
         options={{
-          headerTitle: () => (
-            <View style={styles.headerContainer}>
-              <Avatar user={chatParticipants[0]} size={32} showStatus={false} />
-              <ThemedText type="defaultSemiBold" numberOfLines={1}>
-                {chatName}
-              </ThemedText>
-            </View>
-          ),
+          headerTitle: () =>
+            isSearching ? (
+              <AnimatedSearchBar
+                isSearching={isSearching}
+                onSearchQueryChange={setSearchQuery}
+                onToggleSearch={handleToggleSearch}
+              />
+            ) : (
+              <View style={styles.headerContainer}>
+                <Avatar
+                  user={chatParticipants[0]}
+                  size={32}
+                  showStatus={false}
+                />
+                <ThemedText type="defaultSemiBold" numberOfLines={1}>
+                  {chatName}
+                </ThemedText>
+              </View>
+            ),
           headerLeft: () => (
             <Pressable onPress={() => router.back()}>
               <IconSymbol name="chevron.left" size={24} color="#007AFF" />
             </Pressable>
           ),
+          headerRight: () =>
+            !isSearching ? (
+              <Pressable onPress={handleToggleSearch}>
+                <IconSymbol name="magnifyingglass" size={24} color="#007AFF" />
+              </Pressable>
+            ) : null,
         }}
       />
 
       <FlatList
         ref={flatListRef}
-        data={chat.messages}
-        onLayout={handleLayout}
-        renderItem={renderMessage}
+        data={filteredMessages}
         keyExtractor={(item) => item.id}
-        onContentSizeChange={handleContentSizeChange}
+        renderItem={renderMessage}
         contentContainerStyle={styles.messagesContainer}
+        onContentSizeChange={handleContentSizeChange}
+        onLayout={handleLayout}
         ListEmptyComponent={() => (
           <ThemedView style={styles.emptyContainer}>
-            <ThemedText>No messages yet. Say hello!</ThemedText>
+            <ThemedText>
+              {searchQuery
+                ? "No messages found"
+                : "No messages yet. Say hello!"}
+            </ThemedText>
           </ThemedView>
         )}
         keyboardDismissMode="interactive"
@@ -163,6 +248,12 @@ export default function ChatRoomScreen() {
       />
 
       <ChatInput onSend={handleSendMessage} />
+
+      <MessageActionModal
+        ref={messageActionModalRef}
+        onDelete={handleDeleteMessage}
+        onEdit={handleEditMessage}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -179,16 +270,15 @@ const styles = StyleSheet.create({
   headerContainer: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 8,
   },
   messagesContainer: {
-    padding: 10,
+    padding: 16,
     flexGrow: 1,
   },
   emptyContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    padding: 20,
   },
 });

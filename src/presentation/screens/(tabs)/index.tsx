@@ -1,126 +1,90 @@
-import React, { useState } from "react";
-import { FlatList, StyleSheet, Pressable, Modal } from "react-native";
+import React, { useCallback, useMemo, useRef } from "react";
+import { FlatList, StyleSheet, Pressable } from "react-native";
 import { useCurrentUser } from "@/src/presentation/hooks/useAuth";
 import { useUsers } from "@/src/presentation/hooks/useUsers";
 import { useChats } from "@/src/presentation/hooks/useChats";
 import { ThemedText } from "@/src/presentation/components/ThemedText";
 import { ThemedView } from "@/src/presentation/components/ThemedView";
 import { ChatListItem } from "@/src/presentation/components/ChatListItem";
-import { UserListItem } from "@/src/presentation/components/UserListItem";
 import { IconSymbol } from "@/src/presentation/components/ui/IconSymbol";
+import {
+  NewChatModal,
+  NewChatModalRef,
+} from "@/src/presentation/components/NewChatModal";
 
 export default function ChatsScreen() {
   const currentUser = useCurrentUser();
   const { users } = useUsers();
   const { chats, createChat } = useChats(currentUser?.id || null);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
 
-  const toggleUserSelection = (userId: string) => {
-    if (selectedUsers.includes(userId)) {
-      setSelectedUsers(selectedUsers.filter((id) => id !== userId));
-    } else {
-      setSelectedUsers([...selectedUsers, userId]);
-    }
-  };
+  const newChatModalRef = useRef<NewChatModalRef>(null);
 
-  const handleCreateChat = () => {
-    if (currentUser && selectedUsers.length > 0) {
-      const participants = [currentUser.id, ...selectedUsers];
-      createChat(participants);
-      setModalVisible(false);
-      setSelectedUsers([]);
-    }
-  };
-
-  const renderEmptyComponent = () => (
-    <ThemedView style={styles.emptyContainer}>
-      <ThemedText style={styles.emptyText}>No chats yet</ThemedText>
-      <ThemedText>Tap the + button to start a new conversation</ThemedText>
-    </ThemedView>
+  const availableUsers = useMemo(
+    () => users.filter((user) => user.id !== currentUser?.id),
+    [users, currentUser?.id]
   );
+
+  const handleOpenModal = useCallback(() => {
+    newChatModalRef.current?.open();
+  }, []);
+
+  const handleCreateChat = useCallback(
+    (selectedUserIds: string[]) => {
+      if (currentUser && selectedUserIds.length > 0) {
+        const participants = [currentUser.id, ...selectedUserIds];
+        createChat(participants);
+      }
+    },
+    [currentUser, createChat]
+  );
+
+  const renderChatItem = useCallback(
+    ({ item }: { item: (typeof chats)[0] }) => (
+      <ChatListItem
+        chat={item}
+        currentUserId={currentUser?.id || ""}
+        users={users}
+      />
+    ),
+    [currentUser?.id, users]
+  );
+
+  const renderEmptyComponent = useCallback(
+    () => (
+      <ThemedView style={styles.emptyContainer}>
+        <ThemedText style={styles.emptyText}>No chats yet</ThemedText>
+        <ThemedText>Tap the + button to start a new conversation</ThemedText>
+      </ThemedView>
+    ),
+    []
+  );
+
+  const keyExtractor = useCallback((item: { id: string }) => item.id, []);
 
   return (
     <ThemedView style={styles.container}>
       <ThemedView style={styles.header}>
         <ThemedText type="title">Chats</ThemedText>
-        <Pressable
-          style={styles.newChatButton}
-          onPress={() => setModalVisible(true)}
-        >
+        <Pressable style={styles.newChatButton} onPress={handleOpenModal}>
           <IconSymbol name="plus" size={24} color="#007AFF" />
         </Pressable>
       </ThemedView>
 
       <FlatList
         data={chats}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <ChatListItem
-            chat={item}
-            currentUserId={currentUser?.id || ""}
-            users={users}
-          />
-        )}
+        initialNumToRender={10}
+        keyExtractor={keyExtractor}
+        renderItem={renderChatItem}
+        removeClippedSubviews={true}
         ListEmptyComponent={renderEmptyComponent}
         contentContainerStyle={styles.listContainer}
       />
 
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => {
-          setModalVisible(false);
-          setSelectedUsers([]);
-        }}
-      >
-        <ThemedView style={styles.modalContainer}>
-          <ThemedView style={styles.modalContent}>
-            <ThemedView style={styles.modalHeader}>
-              <ThemedText type="subtitle">New Chat</ThemedText>
-              <Pressable
-                onPress={() => {
-                  setModalVisible(false);
-                  setSelectedUsers([]);
-                }}
-              >
-                <IconSymbol name="xmark" size={24} color="#007AFF" />
-              </Pressable>
-            </ThemedView>
-
-            <ThemedText style={styles.modalSubtitle}>
-              Select users to chat with
-            </ThemedText>
-
-            <FlatList
-              data={users.filter((user) => user.id !== currentUser?.id)}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item }) => (
-                <UserListItem
-                  user={item}
-                  onSelect={() => toggleUserSelection(item.id)}
-                  isSelected={selectedUsers.includes(item.id)}
-                />
-              )}
-              style={styles.userList}
-            />
-
-            <Pressable
-              style={[
-                styles.createButton,
-                selectedUsers.length === 0 && styles.disabledButton,
-              ]}
-              onPress={handleCreateChat}
-              disabled={selectedUsers.length === 0}
-            >
-              <ThemedText style={styles.createButtonText}>
-                Create Chat
-              </ThemedText>
-            </Pressable>
-          </ThemedView>
-        </ThemedView>
-      </Modal>
+      <NewChatModal
+        ref={newChatModalRef}
+        availableUsers={availableUsers}
+        onCreateChat={handleCreateChat}
+      />
     </ThemedView>
   );
 }
@@ -159,48 +123,5 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
     marginBottom: 10,
-  },
-  modalContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-  },
-  modalContent: {
-    width: "90%",
-    maxHeight: "80%",
-    borderRadius: 10,
-    padding: 20,
-    elevation: 5,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-  },
-  modalHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 20,
-  },
-  modalSubtitle: {
-    marginBottom: 10,
-  },
-  userList: {
-    maxHeight: 400,
-  },
-  createButton: {
-    backgroundColor: "#007AFF",
-    padding: 15,
-    borderRadius: 10,
-    alignItems: "center",
-    marginTop: 20,
-  },
-  disabledButton: {
-    backgroundColor: "#CCCCCC",
-  },
-  createButtonText: {
-    color: "white",
-    fontWeight: "bold",
   },
 });

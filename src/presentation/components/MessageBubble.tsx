@@ -1,5 +1,5 @@
-import React from "react";
-import { View, StyleSheet } from "react-native";
+import React, { memo, useMemo } from "react";
+import { View, StyleSheet, Pressable } from "react-native";
 import { ThemedText } from "./ThemedText";
 import { Message } from "@/src/presentation/hooks/useChats";
 import { useColorScheme } from "@/src/presentation/hooks/useColorScheme";
@@ -10,17 +10,23 @@ interface MessageBubbleProps {
   message: Message;
   isCurrentUser: boolean;
   currentUserId?: string;
+  onLongPress?: () => void;
+  isHighlighted?: boolean;
 }
 
-export function MessageBubble({
+// Memoized component to prevent unnecessary re-renders
+export const MessageBubble = memo(function MessageBubble({
   message,
   isCurrentUser,
   currentUserId,
+  onLongPress,
+  isHighlighted = false,
 }: MessageBubbleProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
 
-  const getStatusIcon = () => {
+  // Memoize status icon calculation
+  const statusIcon = useMemo(() => {
     if (!isCurrentUser || !currentUserId) return null;
 
     const status = getMessageOverallStatus(message, currentUserId);
@@ -37,7 +43,13 @@ export function MessageBubble({
       default:
         return null;
     }
-  };
+  }, [isCurrentUser, currentUserId, message]);
+
+  // Memoize formatted time
+  const formattedTime = useMemo(
+    () => formatTime(message.timestamp),
+    [message.timestamp]
+  );
 
   return (
     <View
@@ -46,7 +58,9 @@ export function MessageBubble({
         isCurrentUser ? styles.selfContainer : styles.otherContainer,
       ]}
     >
-      <View
+      <Pressable
+        onLongPress={onLongPress}
+        delayLongPress={500}
         style={[
           styles.bubble,
           isCurrentUser
@@ -58,6 +72,7 @@ export function MessageBubble({
                 styles.otherBubble,
                 { backgroundColor: isDark ? "#2A2C33" : "#FFFFFF" },
               ],
+          isHighlighted && styles.highlightedBubble,
         ]}
       >
         <ThemedText
@@ -69,15 +84,17 @@ export function MessageBubble({
           {message.text}
         </ThemedText>
         <View style={styles.timeContainer}>
-          <ThemedText style={styles.timeText}>
-            {formatTime(message.timestamp)}
-          </ThemedText>
-          {getStatusIcon()}
+          <ThemedText style={styles.timeText}>{formattedTime}</ThemedText>
+          {statusIcon}
         </View>
-      </View>
+      </Pressable>
     </View>
   );
-}
+});
+
+// Custom comparison function for React.memo
+// Only re-render if these props change
+MessageBubble.displayName = "MessageBubble";
 
 const styles = StyleSheet.create({
   container: {
@@ -129,5 +146,10 @@ const styles = StyleSheet.create({
   readStatus: {
     color: "#4FC3F7",
     opacity: 1,
+  },
+  highlightedBubble: {
+    borderWidth: 2,
+    borderColor: "#FFD700",
+    backgroundColor: "rgba(255, 215, 0, 0.1)",
   },
 });
