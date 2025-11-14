@@ -1,6 +1,6 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useUser, User } from './useUser';
-import { useChats, Chat } from './useChats';
+import { useChats, Chat, Message } from './useChats';
 import { DatabaseProvider } from '../database/DatabaseProvider';
 import { useDatabase } from './useDatabase';
 
@@ -12,7 +12,11 @@ type AppContextType = {
   logout: () => void;
   chats: Chat[];
   createChat: (participantIds: string[]) => Promise<Chat | null>;
-  sendMessage: (chatId: string, text: string, senderId: string) => Promise<boolean>;
+  sendMessage: (chatId: string, text: string, senderId: string, imageUri?: string) => Promise<boolean>;
+  editMessage: (messageId: string, chatId: string, newText: string, senderId: string) => Promise<boolean>;
+  deleteMessage: (messageId: string, chatId: string, senderId: string) => Promise<boolean>;
+  markMessagesAsRead: (chatId: string, userId: string, messageIds?: string[]) => Promise<boolean>;
+  loadMoreMessages: (chatId: string, beforeTimestamp: number) => Promise<{ messages: Message[]; hasMore: boolean }>;
   loading: boolean;
   dbInitialized: boolean;
 };
@@ -26,9 +30,13 @@ function AppContent({ children }: { children: ReactNode }) {
   
   const loading = !isInitialized || userContext.loading || chatContext.loading;
 
-  const value = {
+  const value: AppContextType = {
     ...userContext,
     ...chatContext,
+    editMessage: chatContext.editMessage,
+    deleteMessage: chatContext.deleteMessage,
+    markMessagesAsRead: chatContext.markMessagesAsRead,
+    loadMoreMessages: chatContext.loadMoreMessages,
     loading,
     dbInitialized: isInitialized,
   };
