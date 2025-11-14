@@ -6,7 +6,11 @@ export function useChats(currentUserId: string | null) {
   const { 
     chats, 
     createChat, 
-    sendMessage, 
+    sendMessage,
+    editMessage,
+    deleteMessage,
+    markMessagesAsRead,
+    loadMoreMessages,
     loading 
   } = useChatsDb(currentUserId);
 
@@ -14,6 +18,10 @@ export function useChats(currentUserId: string | null) {
     chats,
     createChat,
     sendMessage,
+    editMessage,
+    deleteMessage,
+    markMessagesAsRead,
+    loadMoreMessages,
     loading,
   };
 } 

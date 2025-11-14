@@ -50,6 +50,66 @@ export async function initializeDatabase() {
       );
     `);
     
+    // Add image_uri column if it doesn't exist (migration)
+    try {
+      await sqlite.execAsync(`
+        ALTER TABLE messages ADD COLUMN image_uri TEXT;
+      `);
+      console.log('Added image_uri column to messages table');
+    } catch (error: any) {
+      // Column might already exist, which is fine
+      const errorMessage = error?.message || String(error);
+      if (errorMessage.includes('duplicate column') || 
+          errorMessage.includes('already exists') ||
+          errorMessage.includes('no such column')) {
+        console.log('image_uri column already exists or migration not needed');
+      } else {
+        // Log other errors but don't fail initialization
+        console.warn('Migration warning:', errorMessage);
+      }
+    }
+
+    // Add is_deleted and is_edited columns if they don't exist (migration)
+    try {
+      await sqlite.execAsync(`
+        ALTER TABLE messages ADD COLUMN is_deleted INTEGER DEFAULT 0;
+      `);
+      console.log('Added is_deleted column to messages table');
+    } catch (error: any) {
+      const errorMessage = error?.message || String(error);
+      if (!errorMessage.includes('duplicate column') && 
+          !errorMessage.includes('already exists')) {
+        console.warn('Migration warning for is_deleted:', errorMessage);
+      }
+    }
+
+    try {
+      await sqlite.execAsync(`
+        ALTER TABLE messages ADD COLUMN is_edited INTEGER DEFAULT 0;
+      `);
+      console.log('Added is_edited column to messages table');
+    } catch (error: any) {
+      const errorMessage = error?.message || String(error);
+      if (!errorMessage.includes('duplicate column') && 
+          !errorMessage.includes('already exists')) {
+        console.warn('Migration warning for is_edited:', errorMessage);
+      }
+    }
+
+    // Add read_by column if it doesn't exist (migration)
+    try {
+      await sqlite.execAsync(`
+        ALTER TABLE messages ADD COLUMN read_by TEXT;
+      `);
+      console.log('Added read_by column to messages table');
+    } catch (error: any) {
+      const errorMessage = error?.message || String(error);
+      if (!errorMessage.includes('duplicate column') && 
+          !errorMessage.includes('already exists')) {
+        console.warn('Migration warning for read_by:', errorMessage);
+      }
+    }
+    
     console.log('All tables created successfully!');
   } catch (error) {
     console.error('Error initializing database:', error);

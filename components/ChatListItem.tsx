@@ -56,6 +56,21 @@ export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) 
 
   const isCurrentUserLastSender = chat.lastMessage?.senderId === currentUserId;
 
+  const lastMessageText = useMemo(() => {
+    if (!chat.lastMessage) return '';
+    
+    // Check if the last message has an image
+    const hasValidImage = chat.lastMessage.imageUri && 
+                          chat.lastMessage.imageUri !== 'image_uri' && 
+                          chat.lastMessage.imageUri.trim() !== '';
+    
+    if (hasValidImage) {
+      return 'Image';
+    }
+    
+    return chat.lastMessage.text || '';
+  }, [chat.lastMessage]);
+
   return (
     <Pressable style={styles.container} onPress={handlePress}>
       <Avatar 
@@ -80,7 +95,7 @@ export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) 
                 isCurrentUserLastSender && styles.currentUserMessage
               ]}
             >
-              {isCurrentUserLastSender && 'You: '}{chat.lastMessage.text}
+              {isCurrentUserLastSender && 'You: '}{lastMessageText}
             </ThemedText>
           )}
         </View>
