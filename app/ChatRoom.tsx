@@ -1,16 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  View, 
-  StyleSheet, 
-  FlatList, 
-  TextInput, 
-  Pressable, 
-  KeyboardAvoidingView, 
-  Platform
+import {
+  View,
+  StyleSheet,
+  FlatList,
+  TextInput,
+  Pressable,
+  KeyboardAvoidingView,
+  Platform,
+  ActivityIndicator
 } from 'react-native';
 import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useAppContext } from '@/hooks/AppContext';
+import { useUser } from '@/hooks/useUser';
+import { useChats } from '@/hooks/useChats';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { MessageBubble } from '@/components/MessageBubble';
@@ -19,20 +21,34 @@ import { IconSymbol } from '@/components/ui/IconSymbol';
 
 export default function ChatRoomScreen() {
   const { chatId } = useLocalSearchParams<{ chatId: string }>();
-  const { currentUser, users, chats, sendMessage } = useAppContext();
+  const { currentUser, users } = useUser();
+  const { chats, sendMessage, loadMoreMessages, markAsRead } = useChats(currentUser?.id || null);
   const [messageText, setMessageText] = useState('');
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const flatListRef = useRef<FlatList>(null);
   const router = useRouter();
-  
+
   const chat = chats.find(c => c.id === chatId);
-  
+
+  useEffect(() => {
+    if (chat && currentUser) {
+      const hasUnread = chat.messages.some(
+        m => m.senderId !== currentUser.id && m.status !== 'read'
+      );
+
+      if (hasUnread) {
+        markAsRead(chat.id, currentUser.id);
+      }
+    }
+  }, [chat?.messages, chatId, currentUser]);
+
   const chatParticipants = chat?.participants
     .filter(id => id !== currentUser?.id)
     .map(id => users.find(user => user.id === id))
     .filter(Boolean) || [];
-  
-  const chatName = chatParticipants.length === 1 
-    ? chatParticipants[0]?.name 
+
+  const chatName = chatParticipants.length === 1
+    ? chatParticipants[0]?.name
     : `${chatParticipants[0]?.name || 'Unknown'} & ${chatParticipants.length - 1} other${chatParticipants.length > 1 ? 's' : ''}`;
 
   const handleSendMessage = () => {
@@ -42,13 +58,21 @@ export default function ChatRoomScreen() {
     }
   };
 
-  useEffect(() => {
-    if (chat?.messages.length && flatListRef.current) {
-      setTimeout(() => {
-        flatListRef.current?.scrollToEnd({ animated: true });
-      }, 100);
+  const handleLoadMore = async () => {
+    if (isLoadingMore || !chat || chat.messages.length < 20) return;
+
+    const oldestMessage = chat.messages[chat.messages.length - 1];
+    if (!oldestMessage) return;
+
+    setIsLoadingMore(true);
+    try {
+      await loadMoreMessages(chat.id, oldestMessage.timestamp);
+    } catch (error) {
+      console.error('Failed to load more messages:', error);
+    } finally {
+      setIsLoadingMore(false);
     }
-  }, [chat?.messages.length]);
+  };
 
   if (!chat || !currentUser) {
     return (
@@ -65,13 +89,13 @@ export default function ChatRoomScreen() {
       keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
     >
       <StatusBar style="auto" />
-      <Stack.Screen 
+      <Stack.Screen
         options={{
           headerTitle: () => (
             <View style={styles.headerContainer}>
-              <Avatar 
-                user={chatParticipants[0]} 
-                size={32} 
+              <Avatar
+                user={chatParticipants[0]}
+                size={32}
                 showStatus={false}
               />
               <ThemedText type="defaultSemiBold" numberOfLines={1}>
@@ -84,7 +108,7 @@ export default function ChatRoomScreen() {
               <IconSymbol name="chevron.left" size={24} color="#007AFF" />
             </Pressable>
           ),
-        }} 
+        }}
       />
 
       <FlatList
@@ -98,6 +122,14 @@ export default function ChatRoomScreen() {
           />
         )}
         contentContainerStyle={styles.messagesContainer}
+        inverted
+        initialNumToRender={15}
+        maxToRenderPerBatch={10}
+        windowSize={10}
+        removeClippedSubviews={true}
+        onEndReached={handleLoadMore}
+        onEndReachedThreshold={0.2}
+        ListFooterComponent={isLoadingMore ? <View style={{ padding: 10 }}><ActivityIndicator size="small" /></View> : null}
         ListEmptyComponent={() => (
           <ThemedView style={styles.emptyContainer}>
             <ThemedText>No messages yet. Say hello!</ThemedText>
