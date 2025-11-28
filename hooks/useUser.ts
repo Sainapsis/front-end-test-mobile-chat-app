@@ -1,4 +1,6 @@
-import { useUserDb, User } from './db/useUserDb';
+import { useEffect } from 'react';
+import { useUserStore } from './stores/useUserStore';
+import { User } from '../services/UserService';
 
 export { User };
 
@@ -8,16 +10,20 @@ export function useUser() {
     currentUser, 
     login, 
     logout, 
-    isLoggedIn,
-    loading 
-  } = useUserDb();
+    loading,
+    fetchUsers 
+  } = useUserStore();
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
   return {
     users,
     currentUser,
     login,
     logout,
-    isLoggedIn,
+    isLoggedIn: !!currentUser,
     loading,
   };
 } 
