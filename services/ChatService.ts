@@ -33,16 +33,14 @@ export const ChatService = {
       }
 
       // Build the complete chat objects
-      const loadedChats: Chat[] = [];
-
-      for (const chatId of chatIds) {
+      const loadedChats = await Promise.all(chatIds.map(async (chatId) => {
         // Get the chat
         const chatData = await db
           .select()
           .from(chats)
           .where(eq(chats.id, chatId));
 
-        if (chatData.length === 0) continue;
+        if (chatData.length === 0) return null;
 
         // Get participants
         const participantsData = await db
@@ -74,15 +72,17 @@ export const ChatService = {
           ? chatMessages[0]
           : undefined;
 
-        loadedChats.push({
+        const chat: Chat = {
           id: chatId,
           participants: participantIds,
           messages: chatMessages,
           lastMessage,
-        });
-      }
+        };
 
-      return loadedChats;
+        return chat;
+      }));
+
+      return loadedChats.filter((chat): chat is Chat => chat !== null);
     } catch (error) {
       console.error('Error loading chats:', error);
       throw error;

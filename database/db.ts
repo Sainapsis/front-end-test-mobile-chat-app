@@ -20,14 +20,14 @@ export async function initializeDatabase() {
         status TEXT NOT NULL
       );
     `);
-    
+
     console.log('Creating chats table...');
     await sqlite.execAsync(`
       CREATE TABLE IF NOT EXISTS chats (
         id TEXT PRIMARY KEY
       );
     `);
-    
+
     console.log('Creating chat_participants table...');
     await sqlite.execAsync(`
       CREATE TABLE IF NOT EXISTS chat_participants (
@@ -37,7 +37,7 @@ export async function initializeDatabase() {
         FOREIGN KEY (chat_id) REFERENCES chats (id)
       );
     `);
-    
+
     console.log('Creating messages table...');
     await sqlite.execAsync(`
       CREATE TABLE IF NOT EXISTS messages (
@@ -46,10 +46,18 @@ export async function initializeDatabase() {
         sender_id TEXT NOT NULL,
         text TEXT NOT NULL,
         timestamp INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'sent',
         FOREIGN KEY (chat_id) REFERENCES chats (id)
       );
     `);
-    
+
+    try {
+      await sqlite.execAsync(`ALTER TABLE messages ADD COLUMN status TEXT NOT NULL DEFAULT 'sent';`);
+      console.log('Added status column to messages table');
+    } catch (e) {
+      console.log('Status column might already exist or migration failed:', e);
+    }
+
     console.log('All tables created successfully!');
   } catch (error) {
     console.error('Error initializing database:', error);

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   StyleSheet,
@@ -12,7 +12,7 @@ import {
 import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useUser } from '@/hooks/useUser';
-import { useChats } from '@/hooks/useChats';
+import { useChats, Message } from '@/hooks/useChats';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { MessageBubble } from '@/components/MessageBubble';
@@ -25,7 +25,6 @@ export default function ChatRoomScreen() {
   const { chats, sendMessage, loadMoreMessages, markAsRead } = useChats(currentUser?.id || null);
   const [messageText, setMessageText] = useState('');
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const flatListRef = useRef<FlatList>(null);
   const router = useRouter();
 
   const chat = chats.find(c => c.id === chatId);
@@ -82,6 +81,15 @@ export default function ChatRoomScreen() {
     );
   }
 
+  const renderItem = useCallback(({ item }: { item: Message }) => (
+    <MessageBubble
+      message={item}
+      isCurrentUser={item.senderId === currentUser?.id}
+    />
+  ), [currentUser?.id]);
+
+  const keyExtractor = useCallback((item: Message) => item.id, []);
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
@@ -112,23 +120,20 @@ export default function ChatRoomScreen() {
       />
 
       <FlatList
-        ref={flatListRef}
         data={chat.messages}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <MessageBubble
-            message={item}
-            isCurrentUser={item.senderId === currentUser.id}
-          />
-        )}
+        keyExtractor={keyExtractor}
+        renderItem={renderItem}
         contentContainerStyle={styles.messagesContainer}
         inverted
         initialNumToRender={15}
         maxToRenderPerBatch={10}
-        windowSize={10}
+        windowSize={5} // Reduced for memory optimization
         removeClippedSubviews={true}
         onEndReached={handleLoadMore}
-        onEndReachedThreshold={0.2}
+        onEndReachedThreshold={0.5} // Increased for smoother loading
+        maintainVisibleContentPosition={{
+          minIndexForVisible: 0,
+        }}
         ListFooterComponent={isLoadingMore ? <View style={{ padding: 10 }}><ActivityIndicator size="small" /></View> : null}
         ListEmptyComponent={() => (
           <ThemedView style={styles.emptyContainer}>

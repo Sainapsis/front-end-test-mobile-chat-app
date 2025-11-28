@@ -1,22 +1,23 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { ThemedText } from './ThemedText';
 import { Message } from '@/hooks/useChats';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { IconSymbol } from '@/components/ui/IconSymbol';
 
 interface MessageBubbleProps {
   message: Message;
   isCurrentUser: boolean;
 }
 
-export function MessageBubble({ message, isCurrentUser }: MessageBubbleProps) {
+const formatTime = (timestamp: number) => {
+  const date = new Date(timestamp);
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+};
+
+export const MessageBubble = memo(function MessageBubble({ message, isCurrentUser }: MessageBubbleProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
-
-  const formatTime = (timestamp: number) => {
-    const date = new Date(timestamp);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  };
 
   return (
     <View style={[
@@ -25,7 +26,7 @@ export function MessageBubble({ message, isCurrentUser }: MessageBubbleProps) {
     ]}>
       <View style={[
         styles.bubble,
-        isCurrentUser 
+        isCurrentUser
           ? [styles.selfBubble, { backgroundColor: isDark ? '#235A4A' : '#DCF8C6' }]
           : [styles.otherBubble, { backgroundColor: isDark ? '#2A2C33' : '#FFFFFF' }]
       ]}>
@@ -39,11 +40,20 @@ export function MessageBubble({ message, isCurrentUser }: MessageBubbleProps) {
           <ThemedText style={styles.timeText}>
             {formatTime(message.timestamp)}
           </ThemedText>
+          {isCurrentUser && (
+            <View style={styles.messageStatus}>
+              <IconSymbol
+                name={message.status === 'read' ? 'checkmark.circle.fill' : 'checkmark'}
+                size={14}
+                color={message.status === 'read' ? '#34B7F1' : (isDark ? '#AAAAAA' : '#555555')}
+              />
+            </View>
+          )}
         </View>
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: {
@@ -80,10 +90,14 @@ const styles = StyleSheet.create({
   timeContainer: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
+    alignItems: 'center',
     marginTop: 2,
   },
   timeText: {
     fontSize: 11,
     opacity: 0.7,
   },
+  messageStatus: {
+    marginLeft: 4,
+  }
 }); 
