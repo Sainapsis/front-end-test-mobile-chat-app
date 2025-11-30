@@ -1,21 +1,8 @@
 import { db } from '../database/db';
 import { chats, chatParticipants, messages } from '../database/schema';
 import { eq, desc, lt, and, ne } from 'drizzle-orm';
-
-export interface Message {
-  id: string;
-  senderId: string;
-  text: string;
-  timestamp: number;
-  status: 'sent' | 'delivered' | 'read';
-}
-
-export interface Chat {
-  id: string;
-  participants: string[];
-  messages: Message[];
-  lastMessage?: Message;
-}
+import { Message } from '../models/Message';
+import { Chat } from '../models/Chat';
 
 export const ChatService = {
   async getUserChats(currentUserId: string): Promise<Chat[]> {
@@ -65,6 +52,10 @@ export const ChatService = {
           text: m.text,
           timestamp: m.timestamp,
           status: (m.status as 'sent' | 'delivered' | 'read') || 'sent',
+          type: (m.type as 'text' | 'image') || 'text',
+          metadata: m.metadata ? JSON.parse(m.metadata) : undefined,
+          isDeleted: m.isDeleted || false,
+          isEdited: m.isEdited || false,
         }));
 
         // Determine last message (First in the list now because it's DESC)
@@ -108,6 +99,10 @@ export const ChatService = {
         text: m.text,
         timestamp: m.timestamp,
         status: (m.status as 'sent' | 'delivered' | 'read') || 'sent',
+        type: (m.type as 'text' | 'image') || 'text',
+        metadata: m.metadata ? JSON.parse(m.metadata) : undefined,
+        isDeleted: m.isDeleted || false,
+        isEdited: m.isEdited || false,
       }));
     } catch (error) {
       console.error('Error loading messages:', error);
@@ -168,8 +163,14 @@ export const ChatService = {
     }
   },
 
-  async sendMessage(chatId: string, text: string, senderId: string): Promise<Message | null> {
-    if (!text.trim()) return null;
+  async sendMessage(
+    chatId: string,
+    text: string,
+    senderId: string,
+    type: 'text' | 'image' = 'text',
+    metadata?: Message['metadata']
+  ): Promise<Message | null> {
+    if (type === 'text' && !text.trim()) return null;
 
     try {
       const messageId = `msg${Date.now()}`;
@@ -183,6 +184,8 @@ export const ChatService = {
         text: text,
         timestamp: timestamp,
         status: 'sent',
+        type: type,
+        metadata: metadata ? JSON.stringify(metadata) : null,
       });
 
       const newMessage: Message = {
@@ -191,11 +194,40 @@ export const ChatService = {
         text,
         timestamp,
         status: 'sent',
+        type,
+        metadata,
       };
 
       return newMessage;
     } catch (error) {
       console.error('Error sending message:', error);
+      throw error;
+    }
+  },
+
+  async deleteMessage(messageId: string): Promise<void> {
+    try {
+      await db
+        .update(messages)
+        .set({ isDeleted: true })
+        .where(eq(messages.id, messageId));
+    } catch (error) {
+      console.error('Error deleting message:', error);
+      throw error;
+    }
+  },
+
+  async editMessage(messageId: string, newText: string): Promise<void> {
+    try {
+      await db
+        .update(messages)
+        .set({
+          text: newText,
+          isEdited: true
+        })
+        .where(eq(messages.id, messageId));
+    } catch (error) {
+      console.error('Error editing message:', error);
       throw error;
     }
   }

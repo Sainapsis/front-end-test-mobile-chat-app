@@ -47,6 +47,10 @@ export async function initializeDatabase() {
         text TEXT NOT NULL,
         timestamp INTEGER NOT NULL,
         status TEXT NOT NULL DEFAULT 'sent',
+        type TEXT NOT NULL DEFAULT 'text',
+        metadata TEXT,
+        is_deleted INTEGER DEFAULT 0,
+        is_edited INTEGER DEFAULT 0,
         FOREIGN KEY (chat_id) REFERENCES chats (id)
       );
     `);
@@ -55,7 +59,35 @@ export async function initializeDatabase() {
       await sqlite.execAsync(`ALTER TABLE messages ADD COLUMN status TEXT NOT NULL DEFAULT 'sent';`);
       console.log('Added status column to messages table');
     } catch (e) {
-      console.log('Status column might already exist or migration failed:', e);
+      // Ignore if already exists
+    }
+
+    try {
+      await sqlite.execAsync(`ALTER TABLE messages ADD COLUMN type TEXT NOT NULL DEFAULT 'text';`);
+      console.log('Added type column to messages table');
+    } catch (e) {
+      // Ignore if already exists
+    }
+
+    try {
+      await sqlite.execAsync(`ALTER TABLE messages ADD COLUMN metadata TEXT;`);
+      console.log('Added metadata column to messages table');
+    } catch (e) {
+      // Ignore if already exists
+    }
+
+    try {
+      await sqlite.execAsync(`ALTER TABLE messages ADD COLUMN is_deleted INTEGER DEFAULT 0;`);
+      console.log('Added is_deleted column to messages table');
+    } catch (e) {
+      // Ignore if already exists
+    }
+
+    try {
+      await sqlite.execAsync(`ALTER TABLE messages ADD COLUMN is_edited INTEGER DEFAULT 0;`);
+      console.log('Added is_edited column to messages table');
+    } catch (e) {
+      // Ignore if already exists
     }
 
     console.log('All tables created successfully!');

@@ -1,14 +1,23 @@
 import { create } from 'zustand';
-import { ChatService, Chat } from '../../services/ChatService';
+import { ChatService } from '../../services/ChatService';
+import { Chat } from '../../models/Chat';
 
 interface ChatsState {
   chats: Chat[];
   loading: boolean;
   fetchChats: (userId: string) => Promise<void>;
   createChat: (currentUserId: string, participantIds: string[]) => Promise<Chat | null>;
-  sendMessage: (chatId: string, text: string, senderId: string) => Promise<boolean>;
+  sendMessage: (
+    chatId: string,
+    text: string,
+    senderId: string,
+    type?: 'text' | 'image',
+    metadata?: any
+  ) => Promise<boolean>;
   loadMoreMessages: (chatId: string, beforeTimestamp: number) => Promise<number>;
   markAsRead: (chatId: string, userId: string) => Promise<void>;
+  deleteMessage: (chatId: string, messageId: string) => Promise<boolean>;
+  editMessage: (chatId: string, messageId: string, newText: string) => Promise<boolean>;
   clearChats: () => void;
 }
 
@@ -44,9 +53,15 @@ export const useChatsStore = create<ChatsState>((set) => ({
     }
   },
 
-  sendMessage: async (chatId: string, text: string, senderId: string) => {
+  sendMessage: async (
+    chatId: string,
+    text: string,
+    senderId: string,
+    type: 'text' | 'image' = 'text',
+    metadata?: any
+  ) => {
     try {
-      const newMessage = await ChatService.sendMessage(chatId, text, senderId);
+      const newMessage = await ChatService.sendMessage(chatId, text, senderId, type, metadata);
       if (newMessage) {
         set((state) => ({
           chats: state.chats.map((chat) => {
@@ -116,6 +131,60 @@ export const useChatsStore = create<ChatsState>((set) => ({
       }));
     } catch (error) {
       console.error('Error marking messages as read:', error);
+    }
+  },
+
+  deleteMessage: async (chatId: string, messageId: string) => {
+    try {
+      await ChatService.deleteMessage(messageId);
+      set((state) => ({
+        chats: state.chats.map((chat) => {
+          if (chat.id === chatId) {
+            const updatedMessages = chat.messages.map((msg) => {
+              if (msg.id === messageId) {
+                return { ...msg, isDeleted: true };
+              }
+              return msg;
+            });
+            return {
+              ...chat,
+              messages: updatedMessages,
+            };
+          }
+          return chat;
+        }),
+      }));
+      return true;
+    } catch (error) {
+      console.error('Error deleting message:', error);
+      return false;
+    }
+  },
+
+  editMessage: async (chatId: string, messageId: string, newText: string) => {
+    try {
+      await ChatService.editMessage(messageId, newText);
+      set((state) => ({
+        chats: state.chats.map((chat) => {
+          if (chat.id === chatId) {
+            const updatedMessages = chat.messages.map((msg) => {
+              if (msg.id === messageId) {
+                return { ...msg, text: newText, isEdited: true };
+              }
+              return msg;
+            });
+            return {
+              ...chat,
+              messages: updatedMessages,
+            };
+          }
+          return chat;
+        }),
+      }));
+      return true;
+    } catch (error) {
+      console.error('Error editing message:', error);
+      return false;
     }
   },
 }));

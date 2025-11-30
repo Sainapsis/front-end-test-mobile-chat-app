@@ -1,13 +1,7 @@
 import { db } from '../database/db';
 import { users } from '../database/schema';
 import { eq } from 'drizzle-orm';
-
-export interface User {
-  id: string;
-  name: string;
-  avatar: string;
-  status: 'online' | 'offline' | 'away';
-}
+import { User } from '../models/User';
 
 export const UserService = {
   async getUsers(): Promise<User[]> {

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useUserStore } from './stores/useUserStore';
-import { User } from '../services/UserService';
+import { User } from '../models/User';
 
 export { User };
 

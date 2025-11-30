@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useChatsStore } from './stores/useChatsStore';
-import { Chat, Message } from '../services/ChatService';
+import { Chat } from '../models/Chat';
+import { Message } from '../models/Message';
 
 export { Chat, Message };
 
@@ -13,6 +14,8 @@ export function useChats(currentUserId: string | null) {
     sendMessage,
     loadMoreMessages,
     markAsRead,
+    deleteMessage,
+    editMessage,
     clearChats
   } = useChatsStore();
 
@@ -30,6 +33,8 @@ export function useChats(currentUserId: string | null) {
     sendMessage,
     loadMoreMessages,
     markAsRead,
+    deleteMessage,
+    editMessage,
     loading,
   };
 }
