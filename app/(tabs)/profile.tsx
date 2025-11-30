@@ -2,15 +2,16 @@ import React, { useRef, useEffect } from 'react';
 import {
   StyleSheet,
   Pressable,
-  SafeAreaView,
   ScrollView,
   View,
   Animated,
   Alert
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useUser } from '@/hooks/useUser';
 import { Avatar, ThemedText, ThemedView, IconSymbol } from '@/components';
 import { useColorScheme } from '@/hooks/useColorScheme';
+import { getStatusColor } from '@/utils/userStatus';
 
 export default function ProfileScreen() {
   const { currentUser, logout } = useUser();
@@ -66,15 +67,6 @@ export default function ProfileScreen() {
       <ThemedText style={styles.infoValue}>{value}</ThemedText>
     </View>
   );
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'online': return '#34C759';
-      case 'away': return '#FF9500';
-      case 'offline': return '#8E8E93';
-      default: return '#34C759';
-    }
-  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
