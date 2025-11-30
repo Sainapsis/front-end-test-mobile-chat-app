@@ -17,6 +17,8 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { StatusBar } from 'expo-status-bar';
 import { useUser } from '@/hooks/useUser';
 import { useChats, Message } from '@/hooks/useChats';
+import { useColorScheme } from '@/hooks/useColorScheme';
+import { Colors } from '@/constants/Colors';
 import { ContextMenuState } from '@/models/ContextMenu';
 import {
   Avatar,
@@ -42,6 +44,8 @@ export default function ChatRoomScreen() {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const router = useRouter();
   const flatListRef = React.useRef<FlatList>(null);
+  const colorScheme = useColorScheme() ?? 'light';
+  const themeColors = Colors[colorScheme];
 
   const chat = chats.find(c => c.id === chatId);
 
@@ -224,15 +228,23 @@ export default function ChatRoomScreen() {
 
   const keyExtractor = useCallback((item: Message) => item.id, []);
 
+  const inputBackgroundColor = colorScheme === 'dark' ? '#2C2C2E' : '#F9F9F9';
+  const inputBorderColor = colorScheme === 'dark' ? '#3A3A3C' : '#E1E1E1';
+  const placeholderTextColor = '#8E8E93';
+
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: themeColors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
     >
       <StatusBar style="auto" />
       <Stack.Screen
         options={{
+          headerStyle: {
+            backgroundColor: themeColors.background,
+          },
+          headerShadowVisible: false,
           headerTitle: () => (
             <View style={styles.headerContainer}>
               <Avatar
@@ -277,7 +289,7 @@ export default function ChatRoomScreen() {
         )}
       />
 
-      <ThemedView style={styles.inputContainer}>
+      <ThemedView style={[styles.inputContainer, { borderTopColor: inputBorderColor }]}>
         {editingMessageId ? (
           <Pressable
             style={styles.attachButton}
@@ -294,10 +306,15 @@ export default function ChatRoomScreen() {
           </Pressable>
         )}
         <TextInput
-          style={styles.input}
+          style={[styles.input, {
+            backgroundColor: inputBackgroundColor,
+            borderColor: inputBorderColor,
+            color: themeColors.text
+          }]}
           value={messageText}
           onChangeText={setMessageText}
           placeholder={editingMessageId ? "Edit message..." : "Type a message..."}
+          placeholderTextColor={placeholderTextColor}
           multiline
         />
         <Pressable

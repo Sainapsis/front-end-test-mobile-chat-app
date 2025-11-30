@@ -1,14 +1,16 @@
 import React, { useMemo } from 'react';
 import { View, Pressable } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
 import { User } from '@/models/User';
 import { ChatListItemProps } from './models';
 import { styles } from './styles';
 import Avatar from '../Avatar';
 import ThemedText from '../ThemedText';
+import { useColorScheme } from '@/hooks/useColorScheme';
 
 function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
-  const navigation = useNavigation();
+  const router = useRouter();
+  const colorScheme = useColorScheme();
 
   const otherParticipants = useMemo(() => {
     return chat.participants
@@ -28,7 +30,7 @@ function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
   }, [otherParticipants]);
 
   const handlePress = () => {
-    navigation.navigate('ChatRoom' as never, { chatId: chat.id } as never);
+    router.push({ pathname: "/ChatRoom", params: { chatId: chat.id } });
   };
 
   const timeString = useMemo(() => {
@@ -51,11 +53,26 @@ function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
 
   const isCurrentUserLastSender = chat.lastMessage?.senderId === currentUserId;
 
+  const cardStyle = {
+    backgroundColor: colorScheme === 'dark' ? '#1E1E1E' : '#FFFFFF',
+    shadowColor: colorScheme === 'dark' ? '#000' : '#888',
+  };
+
   return (
-    <Pressable style={styles.container} onPress={handlePress}>
+    <Pressable
+      style={({ pressed }) => [
+        styles.container,
+        cardStyle,
+        pressed && { opacity: 0.9, transform: [{ scale: 0.99 }] }
+      ]}
+      onPress={handlePress}
+      accessibilityRole="button"
+      accessibilityLabel={`Chat with ${chatName}`}
+      accessibilityHint="Double tap to open chat"
+    >
       <Avatar
         user={otherParticipants[0]}
-        size={50}
+        size={56}
       />
       <View style={styles.contentContainer}>
         <View style={styles.topRow}>
@@ -67,7 +84,7 @@ function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
           )}
         </View>
         <View style={styles.bottomRow}>
-          {chat.lastMessage && (
+          {chat.lastMessage ? (
             <ThemedText
               numberOfLines={1}
               style={[
@@ -77,6 +94,8 @@ function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
             >
               {isCurrentUserLastSender && 'You: '}{chat.lastMessage.text}
             </ThemedText>
+          ) : (
+            <ThemedText style={styles.lastMessage}>No messages yet</ThemedText>
           )}
         </View>
       </View>
