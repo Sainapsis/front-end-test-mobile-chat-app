@@ -22,6 +22,13 @@ const MAPPING = {
   'plus.circle.fill': 'add-circle',
   'pencil': 'edit',
   'trash': 'delete',
+  'chevron.left': 'chevron-left',
+  'plus': 'add',
+  'xmark': 'close',
+  'message.fill': 'chat',
+  'person.fill': 'person',
+  'arrow.right.square': 'logout',
+  'arrow.up.circle.fill': 'send',
 } as Partial<
   Record<
     import('expo-symbols').SymbolViewProps['name'],

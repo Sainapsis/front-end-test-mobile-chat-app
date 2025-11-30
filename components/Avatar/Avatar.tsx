@@ -53,7 +53,7 @@ function Avatar({ user, size = 40, showStatus = true }: AvatarProps) {
       >
         <ThemedText style={[
           styles.initials,
-          { fontSize: size * 0.4 }
+          { fontSize: size * 0.4, lineHeight: size * 0.5 }
         ]}>
           {initials}
         </ThemedText>
