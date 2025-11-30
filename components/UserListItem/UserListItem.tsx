@@ -4,17 +4,25 @@ import { UserListItemProps } from './models';
 import Avatar from '../Avatar';
 import ThemedText from '../ThemedText';
 import { styles } from './styles';
+import { useColorScheme } from '@/hooks/useColorScheme';
 
 function UserListItem({ user, onSelect, isSelected }: UserListItemProps) {
+  const colorScheme = useColorScheme();
+
   const handlePress = () => {
     if (onSelect) {
       onSelect(user);
     }
   };
 
+  const cardStyle = {
+    backgroundColor: colorScheme === 'dark' ? '#1E1E1E' : '#FFFFFF',
+    shadowColor: colorScheme === 'dark' ? '#000' : '#888',
+  };
+
   return (
     <Pressable
-      style={[styles.container, isSelected && styles.selectedContainer]}
+      style={[styles.container, cardStyle, isSelected && styles.selectedContainer]}
       onPress={handlePress}
     >
       <Avatar user={user} size={50} />
