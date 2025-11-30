@@ -1,20 +1,15 @@
 import React, { useMemo } from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Chat } from '@/hooks/useChats';
-import { Avatar } from './Avatar';
-import { ThemedText } from './ThemedText';
-import { User } from '@/hooks/useUser';
+import { User } from '@/models/User';
+import { ChatListItemProps } from './models';
+import { styles } from './styles';
+import Avatar from '../Avatar';
+import ThemedText from '../ThemedText';
 
-interface ChatListItemProps {
-  chat: Chat;
-  currentUserId: string;
-  users: User[];
-}
-
-export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
+function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
   const navigation = useNavigation();
-  
+
   const otherParticipants = useMemo(() => {
     return chat.participants
       .filter(id => id !== currentUserId)
@@ -38,11 +33,11 @@ export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) 
 
   const timeString = useMemo(() => {
     if (!chat.lastMessage) return '';
-    
+
     const date = new Date(chat.lastMessage.timestamp);
     const now = new Date();
     const diffInDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     if (diffInDays === 0) {
       return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     } else if (diffInDays === 1) {
@@ -58,8 +53,8 @@ export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) 
 
   return (
     <Pressable style={styles.container} onPress={handlePress}>
-      <Avatar 
-        user={otherParticipants[0]} 
+      <Avatar
+        user={otherParticipants[0]}
         size={50}
       />
       <View style={styles.contentContainer}>
@@ -73,7 +68,7 @@ export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) 
         </View>
         <View style={styles.bottomRow}>
           {chat.lastMessage && (
-            <ThemedText 
+            <ThemedText
               numberOfLines={1}
               style={[
                 styles.lastMessage,
@@ -89,43 +84,4 @@ export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) 
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    padding: 12,
-    alignItems: 'center',
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E1E1E1',
-  },
-  contentContainer: {
-    flex: 1,
-    marginLeft: 12,
-    justifyContent: 'center',
-  },
-  topRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  bottomRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  name: {
-    flex: 1,
-    marginRight: 8,
-  },
-  time: {
-    fontSize: 12,
-    color: '#8F8F8F',
-  },
-  lastMessage: {
-    fontSize: 14,
-    color: '#8F8F8F',
-    flex: 1,
-  },
-  currentUserMessage: {
-    fontStyle: 'italic',
-  },
-}); 
+export default ChatListItem;

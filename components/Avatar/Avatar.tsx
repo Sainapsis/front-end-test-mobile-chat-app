@@ -1,47 +1,42 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { ThemedText } from './ThemedText';
-import { User } from '@/hooks/useUser';
-
-interface AvatarProps {
-  user?: User;
-  size?: number;
-  showStatus?: boolean;
-}
+import { View } from 'react-native';
+import { styles } from './styles';
+import { AvatarProps } from './models';
+import ThemedText from '../ThemedText';
 
 
 const getAvatarColor = (identifier?: string): string => {
   if (!identifier) return '#C0C0C0';
-  
+
   let hash = 0;
   for (let i = 0; i < identifier.length; i++) {
     hash = identifier.charCodeAt(i) + ((hash << 5) - hash);
   }
-  
+
   let color = '#';
   for (let i = 0; i < 3; i++) {
     const value = (hash >> (i * 8)) & 0xFF;
     color += ('00' + value.toString(16)).substr(-2);
   }
-  
+
   return color;
 };
 
 const getInitials = (name?: string): string => {
   if (!name) return '?';
-  
+
   const parts = name.split(' ');
   if (parts.length === 1) {
     return parts[0].charAt(0).toUpperCase();
   }
-  
+
   return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
 };
 
-export function Avatar({ user, size = 40, showStatus = true }: AvatarProps) {
+function Avatar({ user, size = 40, showStatus = true }: AvatarProps) {
   const backgroundColor = getAvatarColor(user?.id || user?.name);
   const initials = getInitials(user?.name);
-  
+
   const statusColors = {
     online: '#4CAF50',
     offline: '#9E9E9E',
@@ -82,21 +77,4 @@ export function Avatar({ user, size = 40, showStatus = true }: AvatarProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    position: 'relative',
-  },
-  avatar: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  initials: {
-    color: 'white',
-    fontWeight: 'bold',
-  },
-  statusIndicator: {
-    position: 'absolute',
-    borderWidth: 1.5,
-    borderColor: 'white',
-  },
-}); 
+export default Avatar;
