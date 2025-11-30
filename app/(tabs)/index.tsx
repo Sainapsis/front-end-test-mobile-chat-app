@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { FlatList, StyleSheet, Pressable, Modal } from 'react-native';
 import { useUser } from '@/hooks/useUser';
 import { useChats } from '@/hooks/useChats';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { ChatListItem } from '@/components/ChatListItem';
-import { UserListItem } from '@/components/UserListItem';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import {
+  ChatListItem,
+  IconSymbol,
+  ThemedText,
+  ThemedView,
+  UserListItem
+} from '@/components';
 
 export default function ChatsScreen() {
   const { currentUser, users } = useUser();

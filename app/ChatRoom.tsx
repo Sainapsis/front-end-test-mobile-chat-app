@@ -7,27 +7,56 @@ import {
   Pressable,
   KeyboardAvoidingView,
   Platform,
-  ActivityIndicator
+  ActivityIndicator,
+  Alert
 } from 'react-native';
 import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
+import * as FileSystem from 'expo-file-system';
+import * as ImageManipulator from 'expo-image-manipulator';
 import { StatusBar } from 'expo-status-bar';
 import { useUser } from '@/hooks/useUser';
 import { useChats, Message } from '@/hooks/useChats';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { MessageBubble } from '@/components/MessageBubble';
-import { Avatar } from '@/components/Avatar';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import { ContextMenuState } from '@/models/ContextMenu';
+import {
+  Avatar,
+  MessageBubble,
+  MessageContextMenu,
+  ThemedText,
+  ThemedView,
+  IconSymbol
+} from '@/components';
 
 export default function ChatRoomScreen() {
   const { chatId } = useLocalSearchParams<{ chatId: string }>();
   const { currentUser, users } = useUser();
-  const { chats, sendMessage, loadMoreMessages, markAsRead } = useChats(currentUser?.id || null);
+  const { chats, sendMessage, loadMoreMessages, markAsRead, deleteMessage, editMessage } = useChats(currentUser?.id || null);
   const [messageText, setMessageText] = useState('');
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
+  const [contextMenu, setContextMenu] = useState<ContextMenuState>({
+    visible: false,
+    x: 0,
+    y: 0,
+    message: null,
+  });
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const router = useRouter();
+  const flatListRef = React.useRef<FlatList>(null);
 
   const chat = chats.find(c => c.id === chatId);
+
+  useEffect(() => {
+    if (chat?.messages.length && currentUser) {
+      const latestMessage = chat.messages[0];
+      // If the latest message is from the current user, scroll to bottom
+      if (latestMessage.senderId === currentUser.id) {
+        // Small timeout to ensure list has updated
+        setTimeout(() => {
+          flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        }, 100);
+      }
+    }
+  }, [chat?.messages, currentUser]);
 
   useEffect(() => {
     if (chat && currentUser) {
@@ -50,8 +79,112 @@ export default function ChatRoomScreen() {
     ? chatParticipants[0]?.name
     : `${chatParticipants[0]?.name || 'Unknown'} & ${chatParticipants.length - 1} other${chatParticipants.length > 1 ? 's' : ''}`;
 
-  const handleSendMessage = () => {
-    if (messageText.trim() && currentUser && chat) {
+  const handleEditMessage = useCallback((message: Message) => {
+    setEditingMessageId(message.id);
+    setMessageText(message.text);
+    setContextMenu(prev => ({ ...prev, visible: false }));
+  }, []);
+
+  const handleDeleteMessage = useCallback(async (message: Message) => {
+    setContextMenu(prev => ({ ...prev, visible: false }));
+    Alert.alert(
+      'Eliminar mensaje',
+      '¿Estás seguro de que quieres eliminar este mensaje?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Eliminar',
+          style: 'destructive',
+          onPress: async () => {
+            if (chat) {
+              await deleteMessage(chat.id, message.id);
+            }
+          }
+        }
+      ]
+    );
+  }, [chat, deleteMessage]);
+
+  const handleMessageLongPress = useCallback((message: Message, position: { x: number, y: number }) => {
+    setContextMenu({
+      visible: true,
+      x: position.x,
+      y: position.y,
+      message,
+    });
+  }, []);
+
+  const cancelEdit = () => {
+    setEditingMessageId(null);
+    setMessageText('');
+  };
+
+  const handleImagePick = async () => {
+    if (!chat || !currentUser) return;
+
+    try {
+      const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (permissionResult.granted === false) {
+        Alert.alert("Permission to access camera roll is required!");
+        return;
+      }
+
+      const pickerResult = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        quality: 1,
+      });
+
+      if (pickerResult.canceled) {
+        return;
+      }
+
+      const asset = pickerResult.assets[0];
+
+      // 1. Compress/Resize
+      const manipulatedImage = await ImageManipulator.manipulateAsync(
+        asset.uri,
+        [{ resize: { width: 1080 } }],
+        { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG }
+      );
+
+      // 2. Save to persistent storage
+      const fileName = `msg_img_${Date.now()}.jpg`;
+      const newPath = `${FileSystem.documentDirectory}${fileName}`;
+
+      await FileSystem.copyAsync({
+        from: manipulatedImage.uri,
+        to: newPath
+      });
+
+      // 3. Send message
+      await sendMessage(
+        chat.id,
+        '📷 Image',
+        currentUser.id,
+        'image',
+        {
+          uri: newPath,
+          width: manipulatedImage.width,
+          height: manipulatedImage.height,
+        }
+      );
+
+    } catch (error) {
+      console.error('Error picking/sending image:', error);
+      Alert.alert('Error sending image');
+    }
+  };
+
+  const handleSendMessage = async () => {
+    if (!messageText.trim() || !currentUser || !chat) return;
+
+    if (editingMessageId) {
+      const success = await editMessage(chat.id, editingMessageId, messageText.trim());
+      if (success) {
+        setEditingMessageId(null);
+        setMessageText('');
+      }
+    } else {
       sendMessage(chat.id, messageText.trim(), currentUser.id);
       setMessageText('');
     }
@@ -85,8 +218,9 @@ export default function ChatRoomScreen() {
     <MessageBubble
       message={item}
       isCurrentUser={item.senderId === currentUser?.id}
+      onLongPress={handleMessageLongPress}
     />
-  ), [currentUser?.id]);
+  ), [currentUser?.id, handleMessageLongPress]);
 
   const keyExtractor = useCallback((item: Message) => item.id, []);
 
@@ -120,6 +254,7 @@ export default function ChatRoomScreen() {
       />
 
       <FlatList
+        ref={flatListRef}
         data={chat.messages}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
@@ -143,11 +278,26 @@ export default function ChatRoomScreen() {
       />
 
       <ThemedView style={styles.inputContainer}>
+        {editingMessageId ? (
+          <Pressable
+            style={styles.attachButton}
+            onPress={cancelEdit}
+          >
+            <IconSymbol name="xmark.circle.fill" size={30} color="#FF3B30" />
+          </Pressable>
+        ) : (
+          <Pressable
+            style={styles.attachButton}
+            onPress={handleImagePick}
+          >
+            <IconSymbol name="plus" size={30} color="#007AFF" />
+          </Pressable>
+        )}
         <TextInput
           style={styles.input}
           value={messageText}
           onChangeText={setMessageText}
-          placeholder="Type a message..."
+          placeholder={editingMessageId ? "Edit message..." : "Type a message..."}
           multiline
         />
         <Pressable
@@ -158,6 +308,15 @@ export default function ChatRoomScreen() {
           <IconSymbol name="arrow.up.circle.fill" size={32} color="#007AFF" />
         </Pressable>
       </ThemedView>
+
+      <MessageContextMenu
+        visible={contextMenu.visible}
+        position={{ x: contextMenu.x, y: contextMenu.y }}
+        onEdit={() => contextMenu.message && handleEditMessage(contextMenu.message)}
+        onDelete={() => contextMenu.message && handleDeleteMessage(contextMenu.message)}
+        onClose={() => setContextMenu(prev => ({ ...prev, visible: false }))}
+        canEdit={contextMenu.message?.type === 'text'}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -189,6 +348,7 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     padding: 10,
+    paddingBottom: 20,
     alignItems: 'flex-end',
     borderTopWidth: 1,
     borderTopColor: '#E1E1E1',
@@ -201,6 +361,10 @@ const styles = StyleSheet.create({
     padding: 10,
     maxHeight: 100,
     backgroundColor: '#F9F9F9',
+  },
+  attachButton: {
+    marginRight: 10,
+    marginBottom: 5,
   },
   sendButton: {
     marginLeft: 10,

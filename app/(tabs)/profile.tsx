@@ -1,10 +1,7 @@
 import React from 'react';
 import { StyleSheet, Pressable, SafeAreaView } from 'react-native';
 import { useUser } from '@/hooks/useUser';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { Avatar } from '@/components/Avatar';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import { Avatar, ThemedText, ThemedView, IconSymbol } from '@/components';
 
 export default function ProfileScreen() {
   const { currentUser, logout } = useUser();
