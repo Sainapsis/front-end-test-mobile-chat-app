@@ -1,7 +1,7 @@
 import { db } from '../database/db';
 import { users } from '../database/schema';
 import { eq } from 'drizzle-orm';
-import { User } from '../models/User';
+import { User } from '@/models';
 
 export const UserService = {
   async getUsers(): Promise<User[]> {

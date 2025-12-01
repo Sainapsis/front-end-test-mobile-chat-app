@@ -1,14 +1,12 @@
 import { db } from '../database/db';
 import { chats, chatParticipants, messages } from '../database/schema';
 import { eq, desc, lt, and, ne, inArray } from 'drizzle-orm';
-import { Message } from '../models/Message';
-import { Chat } from '../models/Chat';
+import { Message, Chat } from '@/models';
 import { MessageStatus, MessageType } from '../constants/AppConstants';
 
 export const ChatService = {
   async getUserChats(currentUserId: string): Promise<Chat[]> {
     try {
-      // 1. Get all chat IDs for the current user
       const userChats = await db.query.chatParticipants.findMany({
         where: eq(chatParticipants.userId, currentUserId),
         with: {
@@ -28,7 +26,6 @@ export const ChatService = {
         return [];
       }
 
-      // 2. Transform the result to Chat model
       const loadedChats = userChats.map((entry) => {
         const chatData = entry.chat;
         if (!chatData) return null;
@@ -128,13 +125,11 @@ export const ChatService = {
 
       if (candidateChatIds.length === 0) return null;
 
-      // Optimize: Fetch all participants for candidate chats in one query
       const allParticipants = await db
         .select()
         .from(chatParticipants)
         .where(inArray(chatParticipants.chatId, candidateChatIds));
 
-      // Group participants by chat
       const chatParticipantsMap = new Map<string, string[]>();
       allParticipants.forEach(p => {
         if (!chatParticipantsMap.has(p.chatId)) {
@@ -143,7 +138,6 @@ export const ChatService = {
         chatParticipantsMap.get(p.chatId)?.push(p.userId);
       });
 
-      // Find matching chat
       let matchingChatId: string | null = null;
 
       for (const [chatId, currentParticipantIds] of chatParticipantsMap.entries()) {
