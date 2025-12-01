@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   StyleSheet,
   FlatList,
-  TextInput,
   Pressable,
   KeyboardAvoidingView,
   Platform,
@@ -26,14 +25,15 @@ import {
   MessageContextMenu,
   ThemedText,
   ThemedView,
-  IconSymbol
+  IconSymbol,
+  ChatInput
 } from '@/components';
 
 export default function ChatRoomScreen() {
   const { chatId } = useLocalSearchParams<{ chatId: string }>();
   const { currentUser, users } = useUser();
   const { chats, sendMessage, loadMoreMessages, markAsRead, deleteMessage, editMessage } = useChats(currentUser?.id || null);
-  const [messageText, setMessageText] = useState('');
+  const [initialInputText, setInitialInputText] = useState('');
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const [contextMenu, setContextMenu] = useState<ContextMenuState>({
     visible: false,
@@ -47,14 +47,12 @@ export default function ChatRoomScreen() {
   const colorScheme = useColorScheme() ?? 'light';
   const themeColors = Colors[colorScheme];
 
-  const chat = chats.find(c => c.id === chatId);
+  const chat = useMemo(() => chats.find(c => c.id === chatId), [chats, chatId]);
 
   useEffect(() => {
     if (chat?.messages.length && currentUser) {
       const latestMessage = chat.messages[0];
-      // If the latest message is from the current user, scroll to bottom
       if (latestMessage.senderId === currentUser.id) {
-        // Small timeout to ensure list has updated
         setTimeout(() => {
           flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
         }, 100);
@@ -74,18 +72,23 @@ export default function ChatRoomScreen() {
     }
   }, [chat?.messages, chatId, currentUser]);
 
-  const chatParticipants = chat?.participants
-    .filter(id => id !== currentUser?.id)
-    .map(id => users.find(user => user.id === id))
-    .filter(Boolean) || [];
+  const chatParticipants = useMemo(() => {
+    return chat?.participants
+      .filter(id => id !== currentUser?.id)
+      .map(id => users.find(user => user.id === id))
+      .filter(Boolean) || [];
+  }, [chat?.participants, currentUser?.id, users]);
 
-  const chatName = chatParticipants.length === 1
-    ? chatParticipants[0]?.name
-    : `${chatParticipants[0]?.name || 'Unknown'} & ${chatParticipants.length - 1} other${chatParticipants.length > 1 ? 's' : ''}`;
+  const chatName = useMemo(() => {
+    if (chatParticipants.length === 1) {
+      return chatParticipants[0]?.name;
+    }
+    return `${chatParticipants[0]?.name || 'Unknown'} & ${chatParticipants.length - 1} other${chatParticipants.length > 1 ? 's' : ''}`;
+  }, [chatParticipants]);
 
   const handleEditMessage = useCallback((message: Message) => {
     setEditingMessageId(message.id);
-    setMessageText(message.text);
+    setInitialInputText(message.text);
     setContextMenu(prev => ({ ...prev, visible: false }));
   }, []);
 
@@ -100,14 +103,12 @@ export default function ChatRoomScreen() {
           text: 'Eliminar',
           style: 'destructive',
           onPress: async () => {
-            if (chat) {
-              await deleteMessage(chat.id, message.id);
-            }
+            await deleteMessage(chatId, message.id);
           }
         }
       ]
     );
-  }, [chat, deleteMessage]);
+  }, [chatId, deleteMessage]);
 
   const handleMessageLongPress = useCallback((message: Message, position: { x: number, y: number }) => {
     setContextMenu({
@@ -118,13 +119,13 @@ export default function ChatRoomScreen() {
     });
   }, []);
 
-  const cancelEdit = () => {
+  const cancelEdit = useCallback(() => {
     setEditingMessageId(null);
-    setMessageText('');
-  };
+    setInitialInputText('');
+  }, []);
 
-  const handleImagePick = async () => {
-    if (!chat || !currentUser) return;
+  const handleImagePick = useCallback(async () => {
+    if (!chatId || !currentUser) return;
 
     try {
       const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -144,14 +145,12 @@ export default function ChatRoomScreen() {
 
       const asset = pickerResult.assets[0];
 
-      // 1. Compress/Resize
       const manipulatedImage = await ImageManipulator.manipulateAsync(
         asset.uri,
         [{ resize: { width: 1080 } }],
         { compress: 0.7, format: ImageManipulator.SaveFormat.JPEG }
       );
 
-      // 2. Save to persistent storage
       const fileName = `msg_img_${Date.now()}.jpg`;
       const newPath = `${FileSystem.documentDirectory}${fileName}`;
 
@@ -160,9 +159,8 @@ export default function ChatRoomScreen() {
         to: newPath
       });
 
-      // 3. Send message
       await sendMessage(
-        chat.id,
+        chatId,
         '📷 Image',
         currentUser.id,
         'image',
@@ -177,24 +175,23 @@ export default function ChatRoomScreen() {
       console.error('Error picking/sending image:', error);
       Alert.alert('Error sending image');
     }
-  };
+  }, [chatId, currentUser, sendMessage]);
 
-  const handleSendMessage = async () => {
-    if (!messageText.trim() || !currentUser || !chat) return;
+  const handleSendMessage = useCallback(async (text: string) => {
+    if (!text.trim() || !currentUser || !chatId) return;
 
     if (editingMessageId) {
-      const success = await editMessage(chat.id, editingMessageId, messageText.trim());
+      const success = await editMessage(chatId, editingMessageId, text.trim());
       if (success) {
         setEditingMessageId(null);
-        setMessageText('');
+        setInitialInputText('');
       }
     } else {
-      sendMessage(chat.id, messageText.trim(), currentUser.id);
-      setMessageText('');
+      sendMessage(chatId, text.trim(), currentUser.id);
     }
-  };
+  }, [chatId, currentUser, editingMessageId, editMessage, sendMessage]);
 
-  const handleLoadMore = async () => {
+  const handleLoadMore = useCallback(async () => {
     if (isLoadingMore || !chat || chat.messages.length < 20) return;
 
     const oldestMessage = chat.messages[chat.messages.length - 1];
@@ -202,13 +199,13 @@ export default function ChatRoomScreen() {
 
     setIsLoadingMore(true);
     try {
-      await loadMoreMessages(chat.id, oldestMessage.timestamp);
+      await loadMoreMessages(chatId, oldestMessage.timestamp);
     } catch (error) {
       console.error('Failed to load more messages:', error);
     } finally {
       setIsLoadingMore(false);
     }
-  };
+  }, [chat, isLoadingMore, loadMoreMessages, chatId]);
 
   if (!chat || !currentUser) {
     return (
@@ -228,9 +225,24 @@ export default function ChatRoomScreen() {
 
   const keyExtractor = useCallback((item: Message) => item.id, []);
 
-  const inputBackgroundColor = colorScheme === 'dark' ? '#2C2C2E' : '#F9F9F9';
-  const inputBorderColor = colorScheme === 'dark' ? '#3A3A3C' : '#E1E1E1';
-  const placeholderTextColor = '#8E8E93';
+  const headerTitle = useCallback(() => (
+    <View style={styles.headerContainer}>
+      <Avatar
+        user={chatParticipants[0]}
+        size={32}
+        showStatus={false}
+      />
+      <ThemedText type="defaultSemiBold" numberOfLines={1}>
+        {chatName}
+      </ThemedText>
+    </View>
+  ), [chatParticipants, chatName]);
+
+  const headerLeft = useCallback(() => (
+    <Pressable onPress={() => router.back()}>
+      <IconSymbol name="chevron.left" size={24} color="#007AFF" />
+    </Pressable>
+  ), [router]);
 
   return (
     <KeyboardAvoidingView
@@ -245,23 +257,8 @@ export default function ChatRoomScreen() {
             backgroundColor: themeColors.background,
           },
           headerShadowVisible: false,
-          headerTitle: () => (
-            <View style={styles.headerContainer}>
-              <Avatar
-                user={chatParticipants[0]}
-                size={32}
-                showStatus={false}
-              />
-              <ThemedText type="defaultSemiBold" numberOfLines={1}>
-                {chatName}
-              </ThemedText>
-            </View>
-          ),
-          headerLeft: () => (
-            <Pressable onPress={() => router.back()}>
-              <IconSymbol name="chevron.left" size={24} color="#007AFF" />
-            </Pressable>
-          ),
+          headerTitle: headerTitle,
+          headerLeft: headerLeft,
         }}
       />
 
@@ -274,57 +271,28 @@ export default function ChatRoomScreen() {
         inverted
         initialNumToRender={15}
         maxToRenderPerBatch={10}
-        windowSize={5} // Reduced for memory optimization
+        windowSize={5}
         removeClippedSubviews={true}
         onEndReached={handleLoadMore}
-        onEndReachedThreshold={0.5} // Increased for smoother loading
+        onEndReachedThreshold={0.5}
         maintainVisibleContentPosition={{
           minIndexForVisible: 0,
         }}
         ListFooterComponent={isLoadingMore ? <View style={{ padding: 10 }}><ActivityIndicator size="small" /></View> : null}
         ListEmptyComponent={() => (
-          <ThemedView style={styles.emptyContainer}>
+          <ThemedView style={[styles.emptyContainer, { transform: [{ scaleY: -1 }] }]}>
             <ThemedText>No messages yet. Say hello!</ThemedText>
           </ThemedView>
         )}
       />
 
-      <ThemedView style={[styles.inputContainer, { borderTopColor: inputBorderColor }]}>
-        {editingMessageId ? (
-          <Pressable
-            style={styles.attachButton}
-            onPress={cancelEdit}
-          >
-            <IconSymbol name="xmark.circle.fill" size={30} color="#FF3B30" />
-          </Pressable>
-        ) : (
-          <Pressable
-            style={styles.attachButton}
-            onPress={handleImagePick}
-          >
-            <IconSymbol name="plus" size={30} color="#007AFF" />
-          </Pressable>
-        )}
-        <TextInput
-          style={[styles.input, {
-            backgroundColor: inputBackgroundColor,
-            borderColor: inputBorderColor,
-            color: themeColors.text
-          }]}
-          value={messageText}
-          onChangeText={setMessageText}
-          placeholder={editingMessageId ? "Edit message..." : "Type a message..."}
-          placeholderTextColor={placeholderTextColor}
-          multiline
-        />
-        <Pressable
-          style={[styles.sendButton, !messageText.trim() && styles.disabledButton]}
-          onPress={handleSendMessage}
-          disabled={!messageText.trim()}
-        >
-          <IconSymbol name="arrow.up.circle.fill" size={32} color="#007AFF" />
-        </Pressable>
-      </ThemedView>
+      <ChatInput
+        onSend={handleSendMessage}
+        onImagePick={handleImagePick}
+        initialText={initialInputText}
+        isEditing={!!editingMessageId}
+        onCancelEdit={cancelEdit}
+      />
 
       <MessageContextMenu
         visible={contextMenu.visible}
@@ -361,33 +329,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    padding: 10,
-    paddingBottom: 20,
-    alignItems: 'flex-end',
-    borderTopWidth: 1,
-    borderTopColor: '#E1E1E1',
-  },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: '#E1E1E1',
-    borderRadius: 20,
-    padding: 10,
-    maxHeight: 100,
-    backgroundColor: '#F9F9F9',
-  },
-  attachButton: {
-    marginRight: 10,
-    marginBottom: 5,
-  },
-  sendButton: {
-    marginLeft: 10,
-    marginBottom: 5,
-  },
-  disabledButton: {
-    opacity: 0.5,
   },
 }); 

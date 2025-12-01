@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
-import { FlatList, StyleSheet, Pressable, Modal, View } from 'react-native';
+import React, { useState, useCallback, useMemo } from 'react';
+import { FlatList, StyleSheet, Pressable, Modal, View, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { useRouter } from 'expo-router';
 import { useUser } from '@/hooks/useUser';
 import { useChats } from '@/hooks/useChats';
 import { useColorScheme } from '@/hooks/useColorScheme';
@@ -10,27 +11,117 @@ import {
   IconSymbol,
   ThemedText,
   ThemedView,
-  UserListItem
+  UserListItem,
+  MessageContextMenu
 } from '@/components';
+import { User } from '@/models/User';
+import { Chat } from '@/models/Chat';
 
 export default function ChatsScreen() {
+  const router = useRouter();
   const { currentUser, users } = useUser();
-  const { chats, createChat } = useChats(currentUser?.id || null);
+  const { chats, createChat, deleteChat, getExistingChat } = useChats(currentUser?.id || null);
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
+
+  const [contextMenuVisible, setContextMenuVisible] = useState(false);
+  const [contextMenuPosition, setContextMenuPosition] = useState({ x: 0, y: 0 });
+  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
+
   const colorScheme = useColorScheme();
 
-  const toggleUserSelection = (userId: string) => {
-    if (selectedUsers.includes(userId)) {
-      setSelectedUsers(selectedUsers.filter(id => id !== userId));
-    } else {
-      setSelectedUsers([...selectedUsers, userId]);
-    }
+  const handleLongPress = useCallback((chatId: string, position: { x: number; y: number }) => {
+    setSelectedChatId(chatId);
+    setContextMenuPosition(position);
+    setContextMenuVisible(true);
+  }, []);
+
+  const closeContextMenu = () => {
+    setContextMenuVisible(false);
+    setSelectedChatId(null);
   };
 
-  const handleCreateChat = () => {
+  const handleDeleteChat = () => {
+    if (!selectedChatId) return;
+
+    Alert.alert(
+      "Eliminar chat",
+      "¿Estás seguro de que quieres eliminar este chat? Esta acción no se puede deshacer.",
+      [
+        {
+          text: "Cancelar",
+          style: "cancel",
+          onPress: closeContextMenu
+        },
+        {
+          text: "Eliminar",
+          style: "destructive",
+          onPress: async () => {
+            await deleteChat(selectedChatId);
+            closeContextMenu();
+          }
+        }
+      ]
+    );
+  };
+
+  const toggleUserSelection = useCallback((userId: string) => {
+    setSelectedUsers(prev => {
+      if (prev.includes(userId)) {
+        return prev.filter(id => id !== userId);
+      } else {
+        return [...prev, userId];
+      }
+    });
+  }, []);
+
+  const handleSelectUser = useCallback((user: User) => {
+    toggleUserSelection(user.id);
+  }, [toggleUserSelection]);
+
+  const filteredUsers = useMemo(() =>
+    users.filter(user => user.id !== currentUser?.id),
+    [users, currentUser]);
+
+  const handleCreateChat = async () => {
     if (currentUser && selectedUsers.length > 0) {
       const participants = [currentUser.id, ...selectedUsers];
+
+      const existingChat = await getExistingChat(participants);
+
+      if (existingChat) {
+        setModalVisible(false);
+        setSelectedUsers([]);
+
+        const otherUserId = existingChat.participants.find(id => id !== currentUser.id);
+        const otherUser = users.find(u => u.id === otherUserId);
+        const participantName = otherUser ? otherUser.name : 'Chat';
+
+        Alert.alert(
+          "Chat existente",
+          "Ya existe un chat con este usuario.",
+          [
+            {
+              text: "Cancelar",
+              style: "cancel"
+            },
+            {
+              text: "Ir al chat",
+              onPress: () => {
+                router.push({
+                  pathname: "/ChatRoom",
+                  params: {
+                    chatId: existingChat.id,
+                    participantName: participantName
+                  }
+                });
+              }
+            }
+          ]
+        );
+        return;
+      }
+
       createChat(currentUser.id, participants);
       setModalVisible(false);
       setSelectedUsers([]);
@@ -49,6 +140,23 @@ export default function ChatsScreen() {
     backgroundColor: colorScheme === 'dark' ? '#1E1E1E' : '#FFFFFF',
     shadowColor: colorScheme === 'dark' ? '#000' : '#888',
   };
+
+  const renderUserItem = useCallback(({ item }: { item: User }) => (
+    <UserListItem
+      user={item}
+      onSelect={handleSelectUser}
+      isSelected={selectedUsers.includes(item.id)}
+    />
+  ), [handleSelectUser, selectedUsers]);
+
+  const renderChatItem = useCallback(({ item }: { item: Chat }) => (
+    <ChatListItem
+      chat={item}
+      currentUserId={currentUser?.id || ''}
+      users={users}
+      onLongPress={handleLongPress}
+    />
+  ), [currentUser?.id, users, handleLongPress]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -73,19 +181,21 @@ export default function ChatsScreen() {
         <FlatList
           data={chats}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <ChatListItem
-              chat={item}
-              currentUserId={currentUser?.id || ''}
-              users={users}
-            />
-          )}
+          renderItem={renderChatItem}
           ListEmptyComponent={renderEmptyComponent}
           contentContainerStyle={styles.listContainer}
           showsVerticalScrollIndicator={false}
           initialNumToRender={10}
           maxToRenderPerBatch={5}
           windowSize={5}
+        />
+
+        <MessageContextMenu
+          visible={contextMenuVisible}
+          position={contextMenuPosition}
+          onClose={closeContextMenu}
+          onDelete={handleDeleteChat}
+          canEdit={false}
         />
 
         <Modal
@@ -119,19 +229,19 @@ export default function ChatsScreen() {
               </ThemedText>
 
               <FlatList
-                data={users.filter(user => user.id !== currentUser?.id)}
+                data={filteredUsers}
                 keyExtractor={(item) => item.id}
-                renderItem={({ item }) => (
-                  <UserListItem
-                    user={item}
-                    onSelect={() => toggleUserSelection(item.id)}
-                    isSelected={selectedUsers.includes(item.id)}
-                  />
-                )}
+                renderItem={renderUserItem}
                 style={styles.userList}
                 contentContainerStyle={{ gap: 10 }}
                 showsVerticalScrollIndicator={false}
-                initialNumToRender={15}
+                initialNumToRender={10}
+                maxToRenderPerBatch={5}
+                windowSize={5}
+                removeClippedSubviews={true}
+                getItemLayout={(_, index) => (
+                  { length: 80, offset: 80 * index, index }
+                )}
               />
 
               <Pressable

@@ -1,7 +1,6 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform } from 'react-native';
-
 import { Colors } from '@/constants/Colors';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { HapticTab, IconSymbol, BlurTabBarBackground } from '@/components';
@@ -18,7 +17,7 @@ export default function TabLayout() {
         tabBarBackground: BlurTabBarBackground,
         tabBarStyle: Platform.select({
           ios: {
-            // Use a transparent background on iOS to show the blur effect
+
             position: 'absolute',
           },
           default: {},
