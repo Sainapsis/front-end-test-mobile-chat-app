@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, memo } from 'react';
 import { View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { User } from '@/models/User';
@@ -8,9 +8,16 @@ import Avatar from '../Avatar';
 import ThemedText from '../ThemedText';
 import { useColorScheme } from '@/hooks/useColorScheme';
 
-function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
+const ChatListItem = ({ chat, currentUserId, users, onLongPress }: ChatListItemProps) => {
   const router = useRouter();
   const colorScheme = useColorScheme();
+
+  const handleLongPress = (event: any) => {
+    if (onLongPress) {
+      const { pageX, pageY } = event.nativeEvent;
+      onLongPress(chat.id, { x: pageX, y: pageY });
+    }
+  };
 
   const otherParticipants = useMemo(() => {
     return chat.participants
@@ -53,6 +60,12 @@ function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
 
   const isCurrentUserLastSender = chat.lastMessage?.senderId === currentUserId;
 
+  const unreadCount = useMemo(() => {
+    return chat.messages.filter(
+      m => m.senderId !== currentUserId && m.status !== 'read'
+    ).length;
+  }, [chat.messages, currentUserId]);
+
   const cardStyle = {
     backgroundColor: colorScheme === 'dark' ? '#1E1E1E' : '#FFFFFF',
     shadowColor: colorScheme === 'dark' ? '#000' : '#888',
@@ -66,8 +79,9 @@ function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
         pressed && { opacity: 0.9, transform: [{ scale: 0.99 }] }
       ]}
       onPress={handlePress}
+      onLongPress={handleLongPress}
       accessibilityRole="button"
-      accessibilityLabel={`Chat with ${chatName}`}
+      accessibilityLabel={`Chat with ${chatName}, ${unreadCount > 0 ? unreadCount + ' unread messages' : 'no new messages'}`}
       accessibilityHint="Double tap to open chat"
     >
       <Avatar
@@ -80,7 +94,7 @@ function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
             {chatName}
           </ThemedText>
           {timeString && (
-            <ThemedText style={styles.time}>{timeString}</ThemedText>
+            <ThemedText style={[styles.time, unreadCount > 0 && { color: '#FF3B30', fontWeight: '600' }]}>{timeString}</ThemedText>
           )}
         </View>
         <View style={styles.bottomRow}>
@@ -89,7 +103,8 @@ function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
               numberOfLines={1}
               style={[
                 styles.lastMessage,
-                isCurrentUserLastSender && styles.currentUserMessage
+                isCurrentUserLastSender && styles.currentUserMessage,
+                unreadCount > 0 && { color: colorScheme === 'dark' ? '#DDD' : '#333', fontWeight: '500' }
               ]}
             >
               {isCurrentUserLastSender && 'You: '}{chat.lastMessage.text}
@@ -97,10 +112,17 @@ function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
           ) : (
             <ThemedText style={styles.lastMessage}>No messages yet</ThemedText>
           )}
+          {unreadCount > 0 && (
+            <View style={styles.unreadBadge}>
+              <ThemedText style={styles.unreadBadgeText}>
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </ThemedText>
+            </View>
+          )}
         </View>
       </View>
     </Pressable>
   );
-}
+};
 
-export default ChatListItem;
+export default memo(ChatListItem);

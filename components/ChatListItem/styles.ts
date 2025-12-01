@@ -10,7 +10,7 @@ export const styles = StyleSheet.create({
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 3,
-    marginHorizontal: 4, // Add margin to prevent shadow clipping if list has padding
+    marginHorizontal: 4,
   },
   contentContainer: {
     flex: 1,
@@ -45,4 +45,21 @@ export const styles = StyleSheet.create({
   currentUserMessage: {
     fontStyle: 'italic',
   },
-}); 
+  unreadBadge: {
+    backgroundColor: '#FF3B30',
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+    marginLeft: 8,
+  },
+  unreadBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    lineHeight: 12,
+  },
+});

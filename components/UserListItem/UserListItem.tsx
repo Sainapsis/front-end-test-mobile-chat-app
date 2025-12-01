@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, memo } from 'react';
 import { View, Pressable } from 'react-native';
 import { UserListItemProps } from './models';
 import Avatar from '../Avatar';
@@ -15,10 +15,10 @@ function UserListItem({ user, onSelect, isSelected }: UserListItemProps) {
     }
   };
 
-  const cardStyle = {
+  const cardStyle = useMemo(() => ({
     backgroundColor: colorScheme === 'dark' ? '#1E1E1E' : '#FFFFFF',
     shadowColor: colorScheme === 'dark' ? '#000' : '#888',
-  };
+  }), [colorScheme]);
 
   return (
     <Pressable
@@ -36,4 +36,4 @@ function UserListItem({ user, onSelect, isSelected }: UserListItemProps) {
   );
 }
 
-export default UserListItem;
+export default memo(UserListItem);

@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useMemo, useCallback } from 'react';
 import { View, Pressable, GestureResponderEvent } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { MessageBubbleProps } from './models';
@@ -12,7 +12,7 @@ const formatTime = (timestamp: number) => {
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 };
 
-const MessageBubble = memo(function MessageBubble({
+function MessageBubble({
   message,
   isCurrentUser,
   onLongPress
@@ -20,27 +20,36 @@ const MessageBubble = memo(function MessageBubble({
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
-  const handleLongPress = (event: GestureResponderEvent) => {
+  const handleLongPress = useCallback((event: GestureResponderEvent) => {
     if (!isCurrentUser || message.isDeleted) return;
     const { pageX, pageY } = event.nativeEvent;
     onLongPress?.(message, { x: pageX, y: pageY });
-  };
+  }, [isCurrentUser, message, onLongPress]);
+
+  const bubbleStyle = useMemo(() => [
+    styles.bubble,
+    isCurrentUser
+      ? [styles.selfBubble, { backgroundColor: isDark ? '#235A4A' : '#DCF8C6' }]
+      : [styles.otherBubble, { backgroundColor: isDark ? '#2A2C33' : '#FFFFFF' }]
+  ], [isCurrentUser, isDark]);
+
+  const containerStyle = useMemo(() => [
+    styles.container,
+    isCurrentUser ? styles.selfContainer : styles.otherContainer
+  ], [isCurrentUser]);
+
+  const textStyle = useMemo(() => [
+    styles.messageText,
+    isCurrentUser && !isDark && styles.selfMessageText
+  ], [isCurrentUser, isDark]);
 
   return (
     <Pressable
       onLongPress={handleLongPress}
       delayLongPress={500}
-      style={[
-        styles.container,
-        isCurrentUser ? styles.selfContainer : styles.otherContainer
-      ]}
+      style={containerStyle}
     >
-      <View style={[
-        styles.bubble,
-        isCurrentUser
-          ? [styles.selfBubble, { backgroundColor: isDark ? '#235A4A' : '#DCF8C6' }]
-          : [styles.otherBubble, { backgroundColor: isDark ? '#2A2C33' : '#FFFFFF' }]
-      ]}>
+      <View style={bubbleStyle}>
         {message.isDeleted ? (
           <ThemedText style={[styles.messageText, styles.deletedText]}>
             🚫 Este mensaje fue eliminado
@@ -48,10 +57,7 @@ const MessageBubble = memo(function MessageBubble({
         ) : message.type === 'image' ? (
           <ImageMessageBubble message={message} isCurrentUser={isCurrentUser} />
         ) : (
-          <ThemedText style={[
-            styles.messageText,
-            isCurrentUser && !isDark && styles.selfMessageText
-          ]}>
+          <ThemedText style={textStyle}>
             {message.text}
             {message.isEdited && (
               <ThemedText style={styles.editedText}> (editado)</ThemedText>
@@ -75,6 +81,21 @@ const MessageBubble = memo(function MessageBubble({
       </View>
     </Pressable>
   );
-});
+};
 
-export default MessageBubble;
+const arePropsEqual = (prevProps: MessageBubbleProps, nextProps: MessageBubbleProps) => {
+  const isMessageEqual =
+    prevProps.message.id === nextProps.message.id &&
+    prevProps.message.text === nextProps.message.text &&
+    prevProps.message.status === nextProps.message.status &&
+    prevProps.message.isDeleted === nextProps.message.isDeleted &&
+    prevProps.message.isEdited === nextProps.message.isEdited &&
+    prevProps.message.timestamp === nextProps.message.timestamp;
+
+  return (
+    isMessageEqual &&
+    prevProps.isCurrentUser === nextProps.isCurrentUser
+  );
+};
+
+export default memo(MessageBubble, arePropsEqual);

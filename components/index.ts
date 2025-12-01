@@ -1,4 +1,5 @@
-export { default as Avatar } from './Avatar';
+export { default as ChatInput } from './ChatInput/ChatInput';
+export { default as Avatar } from './Avatar/Avatar';
 export { default as ChatListItem } from './ChatListItem';
 export { default as ImageMessageBubble } from './ImageMessageBubble';
 export { default as MessageBubble } from './MessageBubble';
