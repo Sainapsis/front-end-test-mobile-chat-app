@@ -1,6 +1,6 @@
 import React, { useEffect, ReactNode } from 'react';
 import { Text, View, ActivityIndicator, StyleSheet } from 'react-native';
-import { useDatabaseStore } from '@/hooks/stores/useDatabaseStore';
+import { useDatabaseStore } from '@/hooks';
 
 export const useDatabaseStatus = () => {
   const { isInitialized, error } = useDatabaseStore();
