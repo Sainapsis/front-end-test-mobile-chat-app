@@ -4,7 +4,7 @@ import { UserListItemProps } from './models';
 import Avatar from '../Avatar';
 import ThemedText from '../ThemedText';
 import { styles } from './styles';
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { useColorScheme } from '@/hooks';
 
 function UserListItem({ user, onSelect, isSelected }: UserListItemProps) {
   const colorScheme = useColorScheme();

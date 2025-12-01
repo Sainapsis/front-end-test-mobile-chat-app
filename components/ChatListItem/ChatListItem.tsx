@@ -1,13 +1,13 @@
 import React, { useMemo, memo } from 'react';
 import { View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
-import { User } from '@/models/User';
+import { User } from '@/models';
 import { MessageStatus } from '@/constants/AppConstants';
 import { ChatListItemProps } from './models';
 import { styles } from './styles';
 import Avatar from '../Avatar';
 import ThemedText from '../ThemedText';
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { useColorScheme } from '@/hooks';
 
 const ChatListItem = ({ chat, currentUserId, users, onLongPress }: ChatListItemProps) => {
   const router = useRouter();

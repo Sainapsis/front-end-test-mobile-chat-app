@@ -3,7 +3,7 @@ import { View, TextInput, Pressable } from 'react-native';
 import { ChatInputProps } from './models';
 import { styles } from './styles';
 import { IconSymbol } from '../ui/IconSymbol';
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { useColorScheme } from '@/hooks';
 import { Colors } from '@/constants/Colors';
 
 function ChatInput({

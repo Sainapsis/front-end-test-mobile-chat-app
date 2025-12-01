@@ -1,4 +1,4 @@
-import { Message } from "@/models/Message";
+import { Message } from "@/models";
 
 export type MessageBubbleProps = {
   message: Message;

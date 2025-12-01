@@ -1,6 +1,6 @@
 import React, { memo, useMemo, useCallback } from 'react';
 import { View, Pressable, GestureResponderEvent } from 'react-native';
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { useColorScheme } from '@/hooks';
 import { MessageBubbleProps } from './models';
 import ImageMessageBubble from '../ImageMessageBubble';
 import { styles } from './styles';
@@ -53,7 +53,7 @@ function MessageBubble({
       <View style={bubbleStyle}>
         {message.isDeleted ? (
           <ThemedText style={[styles.messageText, styles.deletedText]}>
-            🚫 Este mensaje fue eliminado
+            🚫 This message was deleted
           </ThemedText>
         ) : message.type === MessageType.IMAGE ? (
           <ImageMessageBubble message={message} isCurrentUser={isCurrentUser} />
@@ -61,7 +61,7 @@ function MessageBubble({
           <ThemedText style={textStyle}>
             {message.text}
             {message.isEdited && (
-              <ThemedText style={styles.editedText}> (editado)</ThemedText>
+              <ThemedText style={styles.editedText}> (edited)</ThemedText>
             )}
           </ThemedText>
         )}

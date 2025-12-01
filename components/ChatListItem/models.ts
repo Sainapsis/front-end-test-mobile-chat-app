@@ -1,5 +1,4 @@
-import { Chat } from "@/models/Chat";
-import { User } from "@/models/User";
+import { Chat, User } from "@/models";
 
 export type ChatListItemProps = {
   chat: Chat;

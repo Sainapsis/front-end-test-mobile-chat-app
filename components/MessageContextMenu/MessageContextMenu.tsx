@@ -1,7 +1,7 @@
 import React, { memo, useMemo, useCallback } from 'react';
 import { Modal, StyleSheet, Pressable, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn, ZoomOut } from 'react-native-reanimated';
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { useColorScheme } from '@/hooks';
 import { MessageContextMenuProps } from './models';
 import { styles } from './styles';
 import ThemedText from '../ThemedText';
@@ -109,7 +109,7 @@ function MessageContextMenu({
               ]}
               onPress={handleEdit}
             >
-              <ThemedText style={{ color: textColor }}>Editar</ThemedText>
+              <ThemedText style={{ color: textColor }}>Edit</ThemedText>
               <IconSymbol name="pencil" size={20} color={textColor} />
             </Pressable>
             <View style={[styles.separator, { backgroundColor: separatorColor }]} />
@@ -123,7 +123,7 @@ function MessageContextMenu({
           ]}
           onPress={handleDelete}
         >
-          <ThemedText style={{ color: '#FF3B30' }}>Eliminar</ThemedText>
+          <ThemedText style={{ color: '#FF3B30' }}>Delete</ThemedText>
           <IconSymbol name="trash" size={20} color="#FF3B30" />
         </Pressable>
       </Animated.View>

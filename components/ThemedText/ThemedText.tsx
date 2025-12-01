@@ -1,5 +1,5 @@
 import { Text } from 'react-native';
-import { useThemeColor } from '@/hooks/useThemeColor';
+import { useThemeColor } from '@/hooks';
 import { ThemedTextProps } from './models';
 import { styles } from './styles';
 
