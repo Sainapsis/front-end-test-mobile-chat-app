@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import { useChatsStore } from './stores/useChatsStore';
 import { useDatabase } from './useDatabase';
-import { Chat } from '../models/Chat';
-import { Message } from '../models/Message';
+import { Chat, Message } from '@/models';
 
 export { Chat, Message };
 

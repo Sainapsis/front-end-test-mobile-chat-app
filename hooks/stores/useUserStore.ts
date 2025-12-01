@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { UserService } from '../../services/UserService';
-import { User } from '../../models/User';
+import { UserService } from '@/services';
+import { User } from '@/models';
 
 interface UserState {
   users: User[];

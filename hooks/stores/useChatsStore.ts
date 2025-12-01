@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { ChatService } from '../../services/ChatService';
-import { Chat } from '../../models/Chat';
+import { ChatService } from '@/services';
+import { Chat } from '@/models';
 import { MessageStatus, MessageType } from '@/constants/AppConstants';
 
 interface ChatsState {

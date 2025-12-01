@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useUserStore } from './stores/useUserStore';
 import { useDatabase } from './useDatabase';
-import { User } from '../models/User';
+import { User } from '@/models';
 
 export { User };
 
