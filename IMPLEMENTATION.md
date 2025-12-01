@@ -26,17 +26,6 @@ Para este proyecto, se ha optado por una **Arquitectura por Capas (Component-Hoo
 | **Mantenibilidad** | Buena (Separación lógica clara) | Excelente (A largo plazo y gran escala) |
 | **Escalabilidad** | Media/Alta | Muy Alta |
 
-#### Diagrama de Flujo de Datos
-```mermaid
-graph LR
-    A[Componente UI] -->|Llama a| B(Custom Hook / Store)
-    B -->|Ejecuta Lógica| C{Servicio}
-    C -->|Consulta/Escribe| D[(Base de Datos SQLite)]
-    D -->|Retorna Datos| C
-    C -->|Actualiza Estado| B
-    B -->|Renderiza| A
-```
-
 ---
 
 ## 2. Refactorización de Interfaz de Usuario (UI/UX)
