@@ -1,64 +1,24 @@
-import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
+import React, { useEffect, ReactNode } from 'react';
 import { Text, View, ActivityIndicator, StyleSheet } from 'react-native';
-import { initializeDatabase } from './db';
-import { seedDatabase } from './seed';
+import { useDatabaseStore } from '@/hooks';
 
-interface DatabaseContextType {
-  isInitialized: boolean;
-  error: Error | null;
-}
-
-const DatabaseContext = createContext<DatabaseContextType>({
-  isInitialized: false,
-  error: null,
-});
-
-export const useDatabaseStatus = () => useContext(DatabaseContext);
+export const useDatabaseStatus = () => {
+  const { isInitialized, error } = useDatabaseStore();
+  return { isInitialized, error };
+};
 
 interface DatabaseProviderProps {
   children: ReactNode;
 }
 
 export function DatabaseProvider({ children }: DatabaseProviderProps) {
-  const [isInitialized, setIsInitialized] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { isInitialized, error, isLoading, initialize } = useDatabaseStore();
 
   useEffect(() => {
-    let isMounted = true;
-
-    async function setupDatabase() {
-      try {
-        console.log('Initializing database...');
-        // Initialize the database schema
-        await initializeDatabase();
-        console.log('Database initialized');
-        
-        // Seed the database with initial data
-        await seedDatabase();
-        console.log('Database seeded');
-        
-        if (isMounted) {
-          setIsInitialized(true);
-          setLoading(false);
-        }
-      } catch (err) {
-        console.error('Database initialization error:', err);
-        if (isMounted) {
-          setError(err instanceof Error ? err : new Error('Unknown database error'));
-          setLoading(false);
-        }
-      }
-    }
-    
-    setupDatabase();
-    
-    return () => {
-      isMounted = false;
-    };
+    initialize();
   }, []);
 
-  if (loading) {
+  if (isLoading && !isInitialized) {
     return (
       <View style={styles.container}>
         <ActivityIndicator size="large" color="#0000ff" />
@@ -76,11 +36,7 @@ export function DatabaseProvider({ children }: DatabaseProviderProps) {
     );
   }
 
-  return (
-    <DatabaseContext.Provider value={{ isInitialized, error }}>
-      {children}
-    </DatabaseContext.Provider>
-  );
+  return <>{children}</>;
 }
 
 const styles = StyleSheet.create({
@@ -105,4 +61,4 @@ const styles = StyleSheet.create({
     color: 'red',
     textAlign: 'center',
   },
-}); 
+});

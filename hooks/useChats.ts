@@ -1,19 +1,48 @@
-import { useChatsDb, Chat, Message } from './db/useChatsDb';
+import { useEffect } from 'react';
+import { useChatsStore } from './stores/useChatsStore';
+import { useDatabase } from './useDatabase';
+import { Chat, Message } from '@/models';
 
 export { Chat, Message };
 
 export function useChats(currentUserId: string | null) {
-  const { 
-    chats, 
-    createChat, 
-    sendMessage, 
-    loading 
-  } = useChatsDb(currentUserId);
+  const {
+    chats,
+    loading,
+    fetchChats,
+    createChat,
+    getExistingChat,
+    sendMessage,
+    loadMoreMessages,
+    markAsRead,
+    deleteMessage,
+    editMessage,
+    deleteChat,
+    clearChats
+  } = useChatsStore();
+
+  const { isInitialized } = useDatabase();
+
+  useEffect(() => {
+    if (isInitialized) {
+      if (currentUserId) {
+        fetchChats(currentUserId);
+      } else {
+        clearChats();
+      }
+    }
+  }, [currentUserId, isInitialized]);
 
   return {
     chats,
     createChat,
+    getExistingChat,
     sendMessage,
+    loadMoreMessages,
+    markAsRead,
+    deleteMessage,
+    editMessage,
+    deleteChat,
     loading,
   };
-} 
+}

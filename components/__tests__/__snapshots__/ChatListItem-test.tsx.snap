@@ -1,0 +1,146 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ChatListItem renders correctly 1`] = `
+<View
+  accessibilityHint="Double tap to open chat"
+  accessibilityLabel="Chat with User 2, no new messages"
+  accessibilityRole="button"
+  accessibilityState={
+    {
+      "busy": undefined,
+      "checked": undefined,
+      "disabled": undefined,
+      "expanded": undefined,
+      "selected": undefined,
+    }
+  }
+  accessibilityValue={
+    {
+      "max": undefined,
+      "min": undefined,
+      "now": undefined,
+      "text": undefined,
+    }
+  }
+  accessible={true}
+  collapsable={false}
+  focusable={true}
+  onBlur={[Function]}
+  onClick={[Function]}
+  onFocus={[Function]}
+  onResponderGrant={[Function]}
+  onResponderMove={[Function]}
+  onResponderRelease={[Function]}
+  onResponderTerminate={[Function]}
+  onResponderTerminationRequest={[Function]}
+  onStartShouldSetResponder={[Function]}
+  style={
+    [
+      {
+        "alignItems": "center",
+        "borderRadius": 20,
+        "elevation": 3,
+        "flexDirection": "row",
+        "marginHorizontal": 4,
+        "padding": 16,
+        "shadowOffset": {
+          "height": 2,
+          "width": 0,
+        },
+        "shadowOpacity": 0.08,
+        "shadowRadius": 8,
+      },
+      {
+        "backgroundColor": "#FFFFFF",
+        "shadowColor": "#888",
+      },
+      false,
+    ]
+  }
+>
+  <Avatar
+    size={56}
+    user={
+      {
+        "avatar": "avatar2",
+        "id": "2",
+        "name": "User 2",
+        "status": "offline",
+      }
+    }
+  />
+  <View
+    style={
+      {
+        "flex": 1,
+        "justifyContent": "center",
+        "marginLeft": 16,
+      }
+    }
+  >
+    <View
+      style={
+        {
+          "alignItems": "center",
+          "flexDirection": "row",
+          "justifyContent": "space-between",
+          "marginBottom": 4,
+        }
+      }
+    >
+      <ThemedText
+        numberOfLines={1}
+        style={
+          {
+            "flex": 1,
+            "fontSize": 16,
+            "marginRight": 8,
+          }
+        }
+        type="defaultSemiBold"
+      >
+        User 2
+      </ThemedText>
+      <ThemedText
+        style={
+          [
+            {
+              "color": "#8F8F8F",
+              "fontSize": 12,
+            },
+            false,
+          ]
+        }
+      >
+        Nov 30
+      </ThemedText>
+    </View>
+    <View
+      style={
+        {
+          "alignItems": "center",
+          "flexDirection": "row",
+        }
+      }
+    >
+      <ThemedText
+        numberOfLines={1}
+        style={
+          [
+            {
+              "color": "#8F8F8F",
+              "flex": 1,
+              "fontSize": 14,
+              "lineHeight": 20,
+            },
+            false,
+            false,
+          ]
+        }
+      >
+        Hello
+      </ThemedText>
+    </View>
+  </View>
+</View>
+`;

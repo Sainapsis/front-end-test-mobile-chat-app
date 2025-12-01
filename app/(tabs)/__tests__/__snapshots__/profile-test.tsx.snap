@@ -1,0 +1,297 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ProfileScreen renders correctly 1`] = `
+<div
+  style={
+    {
+      "flex": 1,
+    }
+  }
+>
+  <ThemedView
+    style={
+      {
+        "flex": 1,
+      }
+    }
+  >
+    <ScrollView
+      contentContainerStyle={
+        {
+          "gap": 20,
+          "padding": 20,
+          "paddingTop": 20,
+        }
+      }
+      showsVerticalScrollIndicator={false}
+    >
+      <Animated.View
+        style={
+          [
+            {
+              "borderRadius": 20,
+              "elevation": 3,
+              "padding": 24,
+              "shadowOffset": {
+                "height": 2,
+                "width": 0,
+              },
+              "shadowOpacity": 0.08,
+              "shadowRadius": 8,
+            },
+            {
+              "backgroundColor": "#FFFFFF",
+              "opacity": {
+                "interpolate": [MockFunction],
+                "setValue": [MockFunction],
+              },
+              "shadowColor": "#888",
+              "transform": [
+                {
+                  "scale": {
+                    "interpolate": [MockFunction],
+                    "setValue": [MockFunction],
+                  },
+                },
+              ],
+            },
+          ]
+        }
+      >
+        <View
+          style={
+            {
+              "alignSelf": "center",
+              "elevation": 4,
+              "marginBottom": 16,
+              "position": "relative",
+              "shadowColor": "#000",
+              "shadowOffset": {
+                "height": 4,
+                "width": 0,
+              },
+              "shadowOpacity": 0.1,
+              "shadowRadius": 8,
+            }
+          }
+        >
+          <Avatar
+            size={120}
+            user={
+              {
+                "id": "user-123",
+                "name": "Test User",
+                "status": "online",
+              }
+            }
+          />
+        </View>
+        <View
+          style={
+            {
+              "alignItems": "center",
+              "alignSelf": "center",
+              "backgroundColor": "rgba(142, 142, 147, 0.12)",
+              "borderRadius": 12,
+              "flexDirection": "row",
+              "justifyContent": "center",
+              "paddingHorizontal": 12,
+              "paddingVertical": 6,
+            }
+          }
+        >
+          <View
+            style={
+              [
+                {
+                  "borderRadius": 4,
+                  "height": 8,
+                  "marginRight": 6,
+                  "width": 8,
+                },
+                {
+                  "backgroundColor": "#34C759",
+                },
+              ]
+            }
+          />
+          <ThemedText
+            style={
+              {
+                "color": "#8E8E93",
+                "fontSize": 14,
+                "fontWeight": "500",
+              }
+            }
+          >
+            Online
+          </ThemedText>
+        </View>
+      </Animated.View>
+      <Animated.View
+        style={
+          [
+            {
+              "borderRadius": 20,
+              "elevation": 3,
+              "padding": 24,
+              "shadowOffset": {
+                "height": 2,
+                "width": 0,
+              },
+              "shadowOpacity": 0.08,
+              "shadowRadius": 8,
+            },
+            {
+              "backgroundColor": "#FFFFFF",
+              "opacity": {
+                "interpolate": [MockFunction],
+                "setValue": [MockFunction],
+              },
+              "paddingVertical": 10,
+            },
+          ]
+        }
+      >
+        <View
+          style={
+            {
+              "borderBottomColor": "rgba(142, 142, 147, 0.2)",
+              "borderBottomWidth": 1,
+              "marginBottom": 8,
+              "paddingBottom": 8,
+            }
+          }
+        >
+          <ThemedText
+            type="subtitle"
+          >
+            Información Personal
+          </ThemedText>
+        </View>
+        <View
+          style={
+            {
+              "gap": 4,
+            }
+          }
+        >
+          <View
+            style={
+              [
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "paddingVertical": 12,
+                },
+                {
+                  "borderBottomColor": "#f0f0f0",
+                },
+              ]
+            }
+          >
+            <ThemedText
+              style={
+                {
+                  "color": "#8E8E93",
+                  "fontSize": 15,
+                }
+              }
+            >
+              ID de Usuario
+            </ThemedText>
+            <ThemedText
+              style={
+                {
+                  "fontSize": 16,
+                  "fontWeight": "500",
+                }
+              }
+            >
+              user-123
+            </ThemedText>
+          </View>
+          <View
+            style={
+              [
+                {
+                  "alignItems": "center",
+                  "flexDirection": "row",
+                  "justifyContent": "space-between",
+                  "paddingVertical": 12,
+                },
+                {
+                  "borderBottomColor": "#f0f0f0",
+                },
+              ]
+            }
+          >
+            <ThemedText
+              style={
+                {
+                  "color": "#8E8E93",
+                  "fontSize": 15,
+                }
+              }
+            >
+              Nombre Completo
+            </ThemedText>
+            <ThemedText
+              style={
+                {
+                  "fontSize": 16,
+                  "fontWeight": "500",
+                }
+              }
+            >
+              Test User
+            </ThemedText>
+          </View>
+        </View>
+      </Animated.View>
+      <Animated.View
+        style={
+          [
+            {
+              "marginTop": 10,
+            },
+            {
+              "opacity": {
+                "interpolate": [MockFunction],
+                "setValue": [MockFunction],
+              },
+            },
+          ]
+        }
+      >
+        <Pressable
+          accessibilityHint="Cierra tu sesión actual en la aplicación"
+          accessibilityLabel="Cerrar sesión"
+          accessibilityRole="button"
+          onPress={[Function]}
+          style={[Function]}
+        >
+          <IconSymbol
+            color="#FF3B30"
+            name="arrow.right.square"
+            size={20}
+          />
+          <ThemedText
+            style={
+              {
+                "color": "#FF3B30",
+                "fontSize": 17,
+                "fontWeight": "600",
+                "marginLeft": 10,
+              }
+            }
+          >
+            Cerrar Sesión
+          </ThemedText>
+        </Pressable>
+      </Animated.View>
+    </ScrollView>
+  </ThemedView>
+</div>
+`;

@@ -1,33 +1,38 @@
 import React from 'react';
-import { StyleSheet, FlatList, SafeAreaView } from 'react-native';
+import { StyleSheet, FlatList, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useAppContext } from '@/hooks/AppContext';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { UserListItem } from '@/components/UserListItem';
+import { useUser, useColorScheme } from '@/hooks';
+import { ThemedText, ThemedView, UserListItem } from '@/components';
 
 export default function LoginScreen() {
-  const { users, login } = useAppContext();
+  const { users, login } = useUser();
   const router = useRouter();
+  const colorScheme = useColorScheme();
 
-  const handleUserSelect = (userId: string) => {
-    if (login(userId)) {
+  const handleUserSelect = async (userId: string) => {
+    if (await login(userId)) {
       router.replace('/(tabs)');
     }
+  };
+
+  const cardStyle = {
+    backgroundColor: colorScheme === 'dark' ? '#1E1E1E' : '#FFFFFF',
+    shadowColor: colorScheme === 'dark' ? '#000' : '#888',
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar style="auto" />
       <ThemedView style={styles.container}>
-        <ThemedView style={styles.header}>
-          <ThemedText type="title">Welcome to Chat App</ThemedText>
+        <View style={[styles.headerCard, cardStyle]}>
+          <ThemedText type="title" style={styles.title}>Welcome back</ThemedText>
           <ThemedText style={styles.subtitle}>
-            Select a user to continue
+            Select your profile to continue
           </ThemedText>
-        </ThemedView>
-        
+        </View>
+
         <FlatList
           data={users}
           keyExtractor={(item) => item.id}
@@ -38,6 +43,7 @@ export default function LoginScreen() {
             />
           )}
           contentContainerStyle={styles.listContainer}
+          showsVerticalScrollIndicator={false}
         />
       </ThemedView>
     </SafeAreaView>
@@ -50,19 +56,30 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    paddingTop: 20,
+    paddingHorizontal: 20,
   },
-  header: {
-    alignItems: 'center',
-    padding: 20,
+  headerCard: {
+    marginTop: 20,
     marginBottom: 20,
+    padding: 24,
+    borderRadius: 24,
+    alignItems: 'center',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  title: {
+    marginBottom: 8,
+    textAlign: 'center',
   },
   subtitle: {
-    marginTop: 10,
     fontSize: 16,
     color: '#8F8F8F',
+    textAlign: 'center',
   },
   listContainer: {
     paddingBottom: 20,
+    gap: 12,
   },
 }); 

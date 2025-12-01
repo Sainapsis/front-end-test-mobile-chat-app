@@ -1,29 +1,125 @@
-import React, { useState } from 'react';
-import { FlatList, StyleSheet, Pressable, Modal } from 'react-native';
-import { useAppContext } from '@/hooks/AppContext';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { ChatListItem } from '@/components/ChatListItem';
-import { UserListItem } from '@/components/UserListItem';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import React, { useState, useCallback, useMemo } from 'react';
+import { FlatList, StyleSheet, Pressable, Modal, View, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { useRouter } from 'expo-router';
+import { useUser, useChats, useColorScheme } from '@/hooks';
+import {
+  ChatListItem,
+  IconSymbol,
+  ThemedText,
+  ThemedView,
+  UserListItem,
+  MessageContextMenu
+} from '@/components';
+import { User, Chat } from '@/models';
 
 export default function ChatsScreen() {
-  const { currentUser, users, chats, createChat } = useAppContext();
+  const router = useRouter();
+  const { currentUser, users } = useUser();
+  const { chats, createChat, deleteChat, getExistingChat } = useChats(currentUser?.id || null);
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
 
-  const toggleUserSelection = (userId: string) => {
-    if (selectedUsers.includes(userId)) {
-      setSelectedUsers(selectedUsers.filter(id => id !== userId));
-    } else {
-      setSelectedUsers([...selectedUsers, userId]);
-    }
+  const [contextMenuVisible, setContextMenuVisible] = useState(false);
+  const [contextMenuPosition, setContextMenuPosition] = useState({ x: 0, y: 0 });
+  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
+
+  const colorScheme = useColorScheme();
+
+  const handleLongPress = useCallback((chatId: string, position: { x: number; y: number }) => {
+    setSelectedChatId(chatId);
+    setContextMenuPosition(position);
+    setContextMenuVisible(true);
+  }, []);
+
+  const closeContextMenu = () => {
+    setContextMenuVisible(false);
+    setSelectedChatId(null);
   };
 
-  const handleCreateChat = () => {
+  const handleDeleteChat = () => {
+    if (!selectedChatId) return;
+
+    Alert.alert(
+      "Delete chat",
+      "Are you sure you want to delete this chat? This action cannot be undone.",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+          onPress: closeContextMenu
+        },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            await deleteChat(selectedChatId);
+            closeContextMenu();
+          }
+        }
+      ]
+    );
+  };
+
+  const toggleUserSelection = useCallback((userId: string) => {
+    setSelectedUsers(prev => {
+      if (prev.includes(userId)) {
+        return prev.filter(id => id !== userId);
+      } else {
+        return [...prev, userId];
+      }
+    });
+  }, []);
+
+  const handleSelectUser = useCallback((user: User) => {
+    toggleUserSelection(user.id);
+  }, [toggleUserSelection]);
+
+  const filteredUsers = useMemo(() =>
+    users.filter(user => user.id !== currentUser?.id),
+    [users, currentUser]);
+
+  const handleCreateChat = async () => {
     if (currentUser && selectedUsers.length > 0) {
       const participants = [currentUser.id, ...selectedUsers];
-      createChat(participants);
+
+      const existingChat = await getExistingChat(participants);
+
+      if (existingChat) {
+        setModalVisible(false);
+        setSelectedUsers([]);
+
+        const otherUserId = existingChat.participants.find(id => id !== currentUser.id);
+        const otherUser = users.find(u => u.id === otherUserId);
+        const participantName = otherUser ? otherUser.name : 'Chat';
+
+        Alert.alert(
+          "Existing chat",
+          "A chat with this user already exists.",
+          [
+            {
+              text: "Cancel",
+              style: "cancel"
+            },
+            {
+              text: "Go to chat",
+              onPress: () => {
+                router.push({
+                  pathname: "/ChatRoom",
+                  params: {
+                    chatId: existingChat.id,
+                    participantName: participantName
+                  }
+                });
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      createChat(currentUser.id, participants);
       setModalVisible(false);
       setSelectedUsers([]);
     }
@@ -31,170 +127,225 @@ export default function ChatsScreen() {
 
   const renderEmptyComponent = () => (
     <ThemedView style={styles.emptyContainer}>
+      <IconSymbol name="message.fill" size={64} color="#ccc" />
       <ThemedText style={styles.emptyText}>No chats yet</ThemedText>
-      <ThemedText>Tap the + button to start a new conversation</ThemedText>
+      <ThemedText style={styles.emptySubText}>Tap the + button to start a new conversation</ThemedText>
     </ThemedView>
   );
 
+  const cardStyle = {
+    backgroundColor: colorScheme === 'dark' ? '#1E1E1E' : '#FFFFFF',
+    shadowColor: colorScheme === 'dark' ? '#000' : '#888',
+  };
+
+  const renderUserItem = useCallback(({ item }: { item: User }) => (
+    <UserListItem
+      user={item}
+      onSelect={handleSelectUser}
+      isSelected={selectedUsers.includes(item.id)}
+    />
+  ), [handleSelectUser, selectedUsers]);
+
+  const renderChatItem = useCallback(({ item }: { item: Chat }) => (
+    <ChatListItem
+      chat={item}
+      currentUserId={currentUser?.id || ''}
+      users={users}
+      onLongPress={handleLongPress}
+    />
+  ), [currentUser?.id, users, handleLongPress]);
+
   return (
-    <ThemedView style={styles.container}>
-      <ThemedView style={styles.header}>
-        <ThemedText type="title">Chats</ThemedText>
-        <Pressable
-          style={styles.newChatButton}
-          onPress={() => setModalVisible(true)}
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar style="auto" />
+      <ThemedView style={styles.container}>
+        <View style={styles.header}>
+          <ThemedText type="title">Chats</ThemedText>
+          <Pressable
+            style={({ pressed }) => [
+              styles.newChatButton,
+              pressed && { opacity: 0.7 }
+            ]}
+            onPress={() => setModalVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel="New chat"
+            accessibilityHint="Opens a modal to start a new chat"
+          >
+            <IconSymbol name="plus.circle.fill" size={32} color="#007AFF" />
+          </Pressable>
+        </View>
+
+        <FlatList
+          data={chats}
+          keyExtractor={(item) => item.id}
+          renderItem={renderChatItem}
+          ListEmptyComponent={renderEmptyComponent}
+          contentContainerStyle={styles.listContainer}
+          showsVerticalScrollIndicator={false}
+          initialNumToRender={10}
+          maxToRenderPerBatch={5}
+          windowSize={5}
+        />
+
+        <MessageContextMenu
+          visible={contextMenuVisible}
+          position={contextMenuPosition}
+          onClose={closeContextMenu}
+          onDelete={handleDeleteChat}
+          canEdit={false}
+        />
+
+        <Modal
+          animationType="slide"
+          transparent={true}
+          visible={modalVisible}
+          onRequestClose={() => {
+            setModalVisible(false);
+            setSelectedUsers([]);
+          }}
         >
-          <IconSymbol name="plus" size={24} color="#007AFF" />
-        </Pressable>
-      </ThemedView>
+          <View style={styles.modalContainer}>
+            <View style={[styles.modalContent, cardStyle]}>
+              <View style={styles.modalHeader}>
+                <ThemedText type="subtitle">New Chat</ThemedText>
+                <Pressable
+                  onPress={() => {
+                    setModalVisible(false);
+                    setSelectedUsers([]);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close modal"
+                  accessibilityHint="Closes the new chat modal"
+                >
+                  <IconSymbol name="xmark.circle.fill" size={30} color="#8E8E93" />
+                </Pressable>
+              </View>
 
-      <FlatList
-        data={chats}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <ChatListItem
-            chat={item}
-            currentUserId={currentUser?.id || ''}
-            users={users}
-          />
-        )}
-        ListEmptyComponent={renderEmptyComponent}
-        contentContainerStyle={styles.listContainer}
-      />
-
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => {
-          setModalVisible(false);
-          setSelectedUsers([]);
-        }}
-      >
-        <ThemedView style={styles.modalContainer}>
-          <ThemedView style={styles.modalContent}>
-            <ThemedView style={styles.modalHeader}>
-              <ThemedText type="subtitle">New Chat</ThemedText>
-              <Pressable onPress={() => {
-                setModalVisible(false);
-                setSelectedUsers([]);
-              }}>
-                <IconSymbol name="xmark" size={24} color="#007AFF" />
-              </Pressable>
-            </ThemedView>
-
-            <ThemedText style={styles.modalSubtitle}>
-              Select users to chat with
-            </ThemedText>
-
-            <FlatList
-              data={users.filter(user => user.id !== currentUser?.id)}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item }) => (
-                <UserListItem
-                  user={item}
-                  onSelect={() => toggleUserSelection(item.id)}
-                  isSelected={selectedUsers.includes(item.id)}
-                />
-              )}
-              style={styles.userList}
-            />
-
-            <Pressable
-              style={[
-                styles.createButton,
-                selectedUsers.length === 0 && styles.disabledButton
-              ]}
-              onPress={handleCreateChat}
-              disabled={selectedUsers.length === 0}
-            >
-              <ThemedText style={styles.createButtonText}>
-                Create Chat
+              <ThemedText style={styles.modalSubtitle}>
+                Select users to chat with
               </ThemedText>
-            </Pressable>
-          </ThemedView>
-        </ThemedView>
-      </Modal>
-    </ThemedView>
+
+              <FlatList
+                data={filteredUsers}
+                keyExtractor={(item) => item.id}
+                renderItem={renderUserItem}
+                style={styles.userList}
+                contentContainerStyle={{ gap: 10 }}
+                showsVerticalScrollIndicator={false}
+                initialNumToRender={10}
+                maxToRenderPerBatch={5}
+                windowSize={5}
+                removeClippedSubviews={true}
+                getItemLayout={(_, index) => (
+                  { length: 80, offset: 80 * index, index }
+                )}
+              />
+
+              <Pressable
+                style={({ pressed }) => [
+                  styles.createButton,
+                  selectedUsers.length === 0 && styles.disabledButton,
+                  pressed && { opacity: 0.9 }
+                ]}
+                onPress={handleCreateChat}
+                disabled={selectedUsers.length === 0}
+                accessibilityRole="button"
+                accessibilityLabel="Start Conversation"
+                accessibilityHint="Creates a new chat with selected users"
+                accessibilityState={{ disabled: selectedUsers.length === 0 }}
+              >
+                <ThemedText style={styles.createButtonText}>
+                  Start Conversation
+                </ThemedText>
+              </Pressable>
+            </View>
+          </View>
+        </Modal>
+      </ThemedView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    paddingTop: 60,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingVertical: 16,
   },
   newChatButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 122, 255, 0.1)',
+    padding: 4,
   },
   listContainer: {
-    flexGrow: 1,
+    paddingHorizontal: 16,
+    paddingBottom: 20,
+    gap: 12,
   },
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
-    marginTop: 40,
+    padding: 40,
+    marginTop: 60,
+    gap: 16,
   },
   emptyText: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
-    marginBottom: 10,
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  emptySubText: {
+    fontSize: 16,
+    textAlign: 'center',
+    opacity: 0.7,
   },
   modalContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: 'flex-end',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   modalContent: {
-    width: '90%',
-    maxHeight: '80%',
-    borderRadius: 10,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     padding: 20,
-    elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
+    height: '80%',
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
-  },
-  modalSubtitle: {
     marginBottom: 10,
   },
+  modalSubtitle: {
+    fontSize: 16,
+    color: '#8E8E93',
+    marginBottom: 20,
+  },
   userList: {
-    maxHeight: 400,
+    flex: 1,
   },
   createButton: {
     backgroundColor: '#007AFF',
-    padding: 15,
-    borderRadius: 10,
+    padding: 16,
+    borderRadius: 12,
     alignItems: 'center',
     marginTop: 20,
+    marginBottom: 20,
   },
   disabledButton: {
-    backgroundColor: '#CCCCCC',
+    opacity: 0.5,
   },
   createButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
