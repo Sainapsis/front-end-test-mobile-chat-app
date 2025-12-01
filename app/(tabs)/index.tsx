@@ -3,9 +3,7 @@ import { FlatList, StyleSheet, Pressable, Modal, View, Alert } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
-import { useUser } from '@/hooks/useUser';
-import { useChats } from '@/hooks/useChats';
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { useUser, useChats, useColorScheme } from '@/hooks';
 import {
   ChatListItem,
   IconSymbol,
@@ -14,8 +12,7 @@ import {
   UserListItem,
   MessageContextMenu
 } from '@/components';
-import { User } from '@/models/User';
-import { Chat } from '@/models/Chat';
+import { User, Chat } from '@/models';
 
 export default function ChatsScreen() {
   const router = useRouter();
@@ -45,16 +42,16 @@ export default function ChatsScreen() {
     if (!selectedChatId) return;
 
     Alert.alert(
-      "Eliminar chat",
-      "¿Estás seguro de que quieres eliminar este chat? Esta acción no se puede deshacer.",
+      "Delete chat",
+      "Are you sure you want to delete this chat? This action cannot be undone.",
       [
         {
-          text: "Cancelar",
+          text: "Cancel",
           style: "cancel",
           onPress: closeContextMenu
         },
         {
-          text: "Eliminar",
+          text: "Delete",
           style: "destructive",
           onPress: async () => {
             await deleteChat(selectedChatId);
@@ -98,15 +95,15 @@ export default function ChatsScreen() {
         const participantName = otherUser ? otherUser.name : 'Chat';
 
         Alert.alert(
-          "Chat existente",
-          "Ya existe un chat con este usuario.",
+          "Existing chat",
+          "A chat with this user already exists.",
           [
             {
-              text: "Cancelar",
+              text: "Cancel",
               style: "cancel"
             },
             {
-              text: "Ir al chat",
+              text: "Go to chat",
               onPress: () => {
                 router.push({
                   pathname: "/ChatRoom",
@@ -302,12 +299,13 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 20,
     fontWeight: 'bold',
-    marginTop: 10,
+    marginBottom: 8,
+    textAlign: 'center',
   },
   emptySubText: {
     fontSize: 16,
-    color: '#8F8F8F',
     textAlign: 'center',
+    opacity: 0.7,
   },
   modalContainer: {
     flex: 1,
@@ -315,48 +313,39 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   modalContent: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 24,
-    paddingBottom: 40,
-    maxHeight: '85%',
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 5,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    padding: 20,
+    height: '80%',
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 10,
   },
   modalSubtitle: {
-    marginBottom: 16,
-    color: '#8F8F8F',
+    fontSize: 16,
+    color: '#8E8E93',
+    marginBottom: 20,
   },
   userList: {
-    marginBottom: 20,
+    flex: 1,
   },
   createButton: {
     backgroundColor: '#007AFF',
-    paddingVertical: 16,
-    borderRadius: 16,
+    padding: 16,
+    borderRadius: 12,
     alignItems: 'center',
-    shadowColor: '#007AFF',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
+    marginTop: 20,
+    marginBottom: 20,
   },
   disabledButton: {
-    backgroundColor: '#CCCCCC',
-    shadowOpacity: 0,
-    elevation: 0,
+    opacity: 0.5,
   },
   createButtonText: {
-    color: 'white',
+    color: '#FFFFFF',
+    fontSize: 16,
     fontWeight: '600',
-    fontSize: 17,
   },
 });

@@ -3,9 +3,8 @@ import { StyleSheet, FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useUser } from '@/hooks/useUser';
+import { useUser, useColorScheme } from '@/hooks';
 import { ThemedText, ThemedView, UserListItem } from '@/components';
-import { useColorScheme } from '@/hooks/useColorScheme';
 
 export default function LoginScreen() {
   const { users, login } = useUser();

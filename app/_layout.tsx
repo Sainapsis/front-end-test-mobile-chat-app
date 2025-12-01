@@ -5,11 +5,8 @@ import { Stack, useSegments, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { useColorScheme, useUser, useChats, useDatabase } from '@/hooks';
 import { DatabaseProvider } from '@/database/DatabaseProvider';
-import { useUser } from '@/hooks/useUser';
-import { useChats } from '@/hooks/useChats';
-import { useDatabase } from '@/hooks/useDatabase';
 import { DrizzleStudioDevTool } from '@/database/DrizzleStudio';
 
 SplashScreen.preventAutoHideAsync();

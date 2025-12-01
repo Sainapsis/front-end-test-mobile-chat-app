@@ -14,12 +14,11 @@ import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { StatusBar } from 'expo-status-bar';
-import { useUser } from '@/hooks/useUser';
-import { useChats, Message } from '@/hooks/useChats';
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { useUser, useChats, useColorScheme } from '@/hooks';
+import { Message } from '@/models';
 import { Colors } from '@/constants/Colors';
 import { MessageType, MessageStatus } from '@/constants/AppConstants';
-import { ContextMenuState } from '@/models/ContextMenu';
+import { ContextMenuState } from '@/models';
 import {
   Avatar,
   MessageBubble,
@@ -96,12 +95,12 @@ export default function ChatRoomScreen() {
   const handleDeleteMessage = useCallback(async (message: Message) => {
     setContextMenu(prev => ({ ...prev, visible: false }));
     Alert.alert(
-      'Eliminar mensaje',
-      '¿Estás seguro de que quieres eliminar este mensaje?',
+      'Delete message',
+      'Are you sure you want to delete this message?',
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Eliminar',
+          text: 'Delete',
           style: 'destructive',
           onPress: async () => {
             await deleteMessage(chatId, message.id);

@@ -8,9 +8,8 @@ import {
   Alert
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useUser } from '@/hooks/useUser';
+import { useUser, useColorScheme } from '@/hooks';
 import { Avatar, ThemedText, ThemedView, IconSymbol } from '@/components';
-import { useColorScheme } from '@/hooks/useColorScheme';
 import { getStatusColor } from '@/utils/userStatus';
 
 export default function ProfileScreen() {
@@ -37,15 +36,15 @@ export default function ProfileScreen() {
 
   const handleLogout = () => {
     Alert.alert(
-      "Cerrar sesión",
-      "¿Estás seguro de que quieres cerrar sesión?",
+      "Logout",
+      "Are you sure you want to log out?",
       [
         {
-          text: "Cancelar",
+          text: "Cancel",
           style: "cancel"
         },
         {
-          text: "Cerrar sesión",
+          text: "Logout",
           onPress: () => logout(),
           style: "destructive"
         }
@@ -97,16 +96,16 @@ export default function ProfileScreen() {
             paddingVertical: 10,
           }]}>
             <View style={styles.cardHeader}>
-              <ThemedText type="subtitle">Información Personal</ThemedText>
+              <ThemedText type="subtitle">Personal Information</ThemedText>
             </View>
 
             <View style={styles.infoList}>
               <InfoItem
-                label="ID de Usuario"
+                label="User ID"
                 value={currentUser.id}
               />
               <InfoItem
-                label="Nombre Completo"
+                label="Full Name"
                 value={currentUser.name}
               />
             </View>
@@ -120,11 +119,11 @@ export default function ProfileScreen() {
               ]}
               onPress={handleLogout}
               accessibilityRole="button"
-              accessibilityLabel="Cerrar sesión"
-              accessibilityHint="Cierra tu sesión actual en la aplicación"
+              accessibilityLabel="Logout"
+              accessibilityHint="Logs out from your current session"
             >
               <IconSymbol name="arrow.right.square" size={20} color="#FF3B30" />
-              <ThemedText style={styles.logoutText}>Cerrar Sesión</ThemedText>
+              <ThemedText style={styles.logoutText}>Logout</ThemedText>
             </Pressable>
           </Animated.View>
 
