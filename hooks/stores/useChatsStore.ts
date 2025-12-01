@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { ChatService } from '../../services/ChatService';
 import { Chat } from '../../models/Chat';
+import { MessageStatus, MessageType } from '@/constants/AppConstants';
 
 interface ChatsState {
   chats: Chat[];
@@ -12,7 +13,7 @@ interface ChatsState {
     chatId: string,
     text: string,
     senderId: string,
-    type?: 'text' | 'image',
+    type?: MessageType,
     metadata?: any
   ) => Promise<boolean>;
   loadMoreMessages: (chatId: string, beforeTimestamp: number) => Promise<number>;
@@ -68,7 +69,7 @@ export const useChatsStore = create<ChatsState>((set) => ({
     chatId: string,
     text: string,
     senderId: string,
-    type: 'text' | 'image' = 'text',
+    type: MessageType = MessageType.TEXT,
     metadata?: any
   ) => {
     try {
@@ -126,8 +127,8 @@ export const useChatsStore = create<ChatsState>((set) => ({
         chats: state.chats.map((chat) => {
           if (chat.id === chatId) {
             const updatedMessages = chat.messages.map((msg) => {
-              if (msg.senderId !== userId && msg.status !== 'read') {
-                return { ...msg, status: 'read' as const };
+              if (msg.senderId !== userId && msg.status !== MessageStatus.READ) {
+                return { ...msg, status: MessageStatus.READ };
               }
               return msg;
             });

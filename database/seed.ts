@@ -1,30 +1,31 @@
 import { db } from './db';
 import { users, chats, chatParticipants, messages } from './schema';
+import { UserStatus } from '../constants/AppConstants';
 
 const mockUsers = [
   {
     id: '1',
     name: 'John Doe',
     avatar: 'https://i.pravatar.cc/150?img=1',
-    status: 'online' as const,
+    status: UserStatus.ONLINE,
   },
   {
     id: '2',
     name: 'Jane Smith',
     avatar: 'https://i.pravatar.cc/150?img=2',
-    status: 'offline' as const,
+    status: UserStatus.OFFLINE,
   },
   {
     id: '3',
     name: 'Mike Johnson',
     avatar: 'https://i.pravatar.cc/150?img=3',
-    status: 'away' as const,
+    status: UserStatus.AWAY,
   },
   {
     id: '4',
     name: 'Sarah Williams',
     avatar: 'https://i.pravatar.cc/150?img=4',
-    status: 'online' as const,
+    status: UserStatus.ONLINE,
   },
 ];
 

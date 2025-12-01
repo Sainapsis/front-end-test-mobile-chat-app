@@ -1,6 +1,7 @@
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import * as SQLite from 'expo-sqlite';
 import * as schema from './schema';
+import { MessageStatus, MessageType } from '../constants/AppConstants';
 
 const sqlite = SQLite.openDatabaseSync('chat-app.db');
 
@@ -43,8 +44,8 @@ export async function initializeDatabase() {
         sender_id TEXT NOT NULL,
         text TEXT NOT NULL,
         timestamp INTEGER NOT NULL,
-        status TEXT NOT NULL DEFAULT 'sent',
-        type TEXT NOT NULL DEFAULT 'text',
+        status TEXT NOT NULL DEFAULT '${MessageStatus.SENT}',
+        type TEXT NOT NULL DEFAULT '${MessageType.TEXT}',
         metadata TEXT,
         is_deleted INTEGER DEFAULT 0,
         is_edited INTEGER DEFAULT 0,
@@ -53,14 +54,14 @@ export async function initializeDatabase() {
     `);
 
     try {
-      await sqlite.execAsync(`ALTER TABLE messages ADD COLUMN status TEXT NOT NULL DEFAULT 'sent';`);
+      await sqlite.execAsync(`ALTER TABLE messages ADD COLUMN status TEXT NOT NULL DEFAULT '${MessageStatus.SENT}';`);
       console.log('Added status column to messages table');
     } catch (e) {
 
     }
 
     try {
-      await sqlite.execAsync(`ALTER TABLE messages ADD COLUMN type TEXT NOT NULL DEFAULT 'text';`);
+      await sqlite.execAsync(`ALTER TABLE messages ADD COLUMN type TEXT NOT NULL DEFAULT '${MessageType.TEXT}';`);
       console.log('Added type column to messages table');
     } catch (e) {
 

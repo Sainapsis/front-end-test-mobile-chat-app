@@ -2,6 +2,7 @@ import React, { useMemo, memo } from 'react';
 import { View, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { User } from '@/models/User';
+import { MessageStatus } from '@/constants/AppConstants';
 import { ChatListItemProps } from './models';
 import { styles } from './styles';
 import Avatar from '../Avatar';
@@ -61,8 +62,9 @@ const ChatListItem = ({ chat, currentUserId, users, onLongPress }: ChatListItemP
   const isCurrentUserLastSender = chat.lastMessage?.senderId === currentUserId;
 
   const unreadCount = useMemo(() => {
+    if (!chat.messages) return 0;
     return chat.messages.filter(
-      m => m.senderId !== currentUserId && m.status !== 'read'
+      m => m.senderId !== currentUserId && m.status !== MessageStatus.READ
     ).length;
   }, [chat.messages, currentUserId]);
 

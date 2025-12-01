@@ -18,6 +18,7 @@ import { useUser } from '@/hooks/useUser';
 import { useChats, Message } from '@/hooks/useChats';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
+import { MessageType, MessageStatus } from '@/constants/AppConstants';
 import { ContextMenuState } from '@/models/ContextMenu';
 import {
   Avatar,
@@ -63,7 +64,7 @@ export default function ChatRoomScreen() {
   useEffect(() => {
     if (chat && currentUser) {
       const hasUnread = chat.messages.some(
-        m => m.senderId !== currentUser.id && m.status !== 'read'
+        m => m.senderId !== currentUser.id && m.status !== MessageStatus.READ
       );
 
       if (hasUnread) {
@@ -163,7 +164,7 @@ export default function ChatRoomScreen() {
         chatId,
         '📷 Image',
         currentUser.id,
-        'image',
+        MessageType.IMAGE,
         {
           uri: newPath,
           width: manipulatedImage.width,
@@ -300,7 +301,7 @@ export default function ChatRoomScreen() {
         onEdit={() => contextMenu.message && handleEditMessage(contextMenu.message)}
         onDelete={() => contextMenu.message && handleDeleteMessage(contextMenu.message)}
         onClose={() => setContextMenu(prev => ({ ...prev, visible: false }))}
-        canEdit={contextMenu.message?.type === 'text'}
+        canEdit={contextMenu.message?.type === MessageType.TEXT}
       />
     </KeyboardAvoidingView>
   );

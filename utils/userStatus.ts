@@ -1,14 +1,15 @@
 import { User } from '@/models/User';
+import { UserStatus } from '@/constants/AppConstants';
 
-export const STATUS_COLORS: Record<User['status'], string> = {
-  online: '#34C759',
-  away: '#FF9500',
-  offline: '#8E8E93',
+export const STATUS_COLORS: Record<UserStatus, string> = {
+  [UserStatus.ONLINE]: '#34C759',
+  [UserStatus.AWAY]: '#FF9500',
+  [UserStatus.OFFLINE]: '#8E8E93',
 };
 
-export const getStatusColor = (status?: User['status'] | string): string => {
-  if (!status) return STATUS_COLORS.offline;
+export const getStatusColor = (status?: UserStatus | string): string => {
+  if (!status) return STATUS_COLORS[UserStatus.OFFLINE];
 
-  const color = STATUS_COLORS[status as User['status']];
-  return color || STATUS_COLORS.online;
+  const color = STATUS_COLORS[status as UserStatus];
+  return color || STATUS_COLORS[UserStatus.ONLINE];
 };

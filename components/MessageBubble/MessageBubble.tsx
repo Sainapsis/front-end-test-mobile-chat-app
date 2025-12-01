@@ -6,6 +6,7 @@ import ImageMessageBubble from '../ImageMessageBubble';
 import { styles } from './styles';
 import ThemedText from '../ThemedText';
 import { IconSymbol } from '../ui/IconSymbol';
+import { MessageStatus, MessageType } from '@/constants/AppConstants';
 
 const formatTime = (timestamp: number) => {
   const date = new Date(timestamp);
@@ -54,7 +55,7 @@ function MessageBubble({
           <ThemedText style={[styles.messageText, styles.deletedText]}>
             🚫 Este mensaje fue eliminado
           </ThemedText>
-        ) : message.type === 'image' ? (
+        ) : message.type === MessageType.IMAGE ? (
           <ImageMessageBubble message={message} isCurrentUser={isCurrentUser} />
         ) : (
           <ThemedText style={textStyle}>
@@ -71,9 +72,9 @@ function MessageBubble({
           {isCurrentUser && (
             <View style={styles.messageStatus}>
               <IconSymbol
-                name={message.status === 'read' ? 'checkmark.circle.fill' : 'checkmark'}
+                name={message.status === MessageStatus.READ ? 'checkmark.circle.fill' : 'checkmark'}
                 size={14}
-                color={message.status === 'read' ? '#34B7F1' : (isDark ? '#AAAAAA' : '#555555')}
+                color={message.status === MessageStatus.READ ? '#34B7F1' : (isDark ? '#AAAAAA' : '#555555')}
               />
             </View>
           )}

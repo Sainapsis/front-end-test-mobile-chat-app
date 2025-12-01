@@ -1,68 +1,63 @@
 import { db } from '../database/db';
 import { chats, chatParticipants, messages } from '../database/schema';
-import { eq, desc, lt, and, ne } from 'drizzle-orm';
+import { eq, desc, lt, and, ne, inArray } from 'drizzle-orm';
 import { Message } from '../models/Message';
 import { Chat } from '../models/Chat';
+import { MessageStatus, MessageType } from '../constants/AppConstants';
 
 export const ChatService = {
   async getUserChats(currentUserId: string): Promise<Chat[]> {
     try {
-      const participantRows = await db
-        .select()
-        .from(chatParticipants)
-        .where(eq(chatParticipants.userId, currentUserId));
+      // 1. Get all chat IDs for the current user
+      const userChats = await db.query.chatParticipants.findMany({
+        where: eq(chatParticipants.userId, currentUserId),
+        with: {
+          chat: {
+            with: {
+              participants: true,
+              messages: {
+                orderBy: desc(messages.timestamp),
+                limit: 20,
+              }
+            }
+          }
+        }
+      });
 
-      const chatIds = participantRows.map(row => row.chatId);
-
-      if (chatIds.length === 0) {
+      if (userChats.length === 0) {
         return [];
       }
 
-      const loadedChats = await Promise.all(chatIds.map(async (chatId) => {
-        const chatData = await db
-          .select()
-          .from(chats)
-          .where(eq(chats.id, chatId));
+      // 2. Transform the result to Chat model
+      const loadedChats = userChats.map((entry) => {
+        const chatData = entry.chat;
+        if (!chatData) return null;
 
-        if (chatData.length === 0) return null;
+        const participantIds = chatData.participants.map((p) => p.userId);
 
-        const participantsData = await db
-          .select()
-          .from(chatParticipants)
-          .where(eq(chatParticipants.chatId, chatId));
-
-        const participantIds = participantsData.map(p => p.userId);
-
-        const messagesData = await db
-          .select()
-          .from(messages)
-          .where(eq(messages.chatId, chatId))
-          .orderBy(desc(messages.timestamp))
-          .limit(20);
-
-        const chatMessages = messagesData.map(m => ({
+        const chatMessages = chatData.messages.map((m) => ({
           id: m.id,
           senderId: m.senderId,
           text: m.text,
           timestamp: m.timestamp,
-          status: (m.status as 'sent' | 'delivered' | 'read') || 'sent',
-          type: (m.type as 'text' | 'image') || 'text',
+          status: (m.status as MessageStatus) || MessageStatus.SENT,
+          type: (m.type as MessageType) || MessageType.TEXT,
           metadata: m.metadata ? JSON.parse(m.metadata) : undefined,
           isDeleted: m.isDeleted || false,
           isEdited: m.isEdited || false,
         }));
 
-        const lastMessage = chatMessages.find(m => !m.isDeleted);
+        const lastMessage = chatMessages.find((m) => !m.isDeleted);
 
         const chat: Chat = {
-          id: chatId,
+          id: chatData.id,
           participants: participantIds,
           messages: chatMessages,
           lastMessage,
         };
 
         return chat;
-      }));
+      });
 
       return loadedChats.filter((chat): chat is Chat => chat !== null);
     } catch (error) {
@@ -89,8 +84,8 @@ export const ChatService = {
         senderId: m.senderId,
         text: m.text,
         timestamp: m.timestamp,
-        status: (m.status as 'sent' | 'delivered' | 'read') || 'sent',
-        type: (m.type as 'text' | 'image') || 'text',
+        status: (m.status as MessageStatus) || MessageStatus.SENT,
+        type: (m.type as MessageType) || MessageType.TEXT,
         metadata: m.metadata ? JSON.parse(m.metadata) : undefined,
         isDeleted: m.isDeleted || false,
         isEdited: m.isEdited || false,
@@ -105,12 +100,12 @@ export const ChatService = {
     try {
       await db
         .update(messages)
-        .set({ status: 'read' })
+        .set({ status: MessageStatus.READ })
         .where(
           and(
             eq(messages.chatId, chatId),
             ne(messages.senderId, userId),
-            ne(messages.status, 'read')
+            ne(messages.status, MessageStatus.READ)
           )
         );
     } catch (error) {
@@ -131,44 +126,60 @@ export const ChatService = {
 
       const candidateChatIds = userChats.map(c => c.chatId);
 
-      for (const chatId of candidateChatIds) {
+      if (candidateChatIds.length === 0) return null;
 
-        const participants = await db
-          .select()
-          .from(chatParticipants)
-          .where(eq(chatParticipants.chatId, chatId));
+      // Optimize: Fetch all participants for candidate chats in one query
+      const allParticipants = await db
+        .select()
+        .from(chatParticipants)
+        .where(inArray(chatParticipants.chatId, candidateChatIds));
 
-        const currentParticipantIds = participants.map(p => p.userId);
+      // Group participants by chat
+      const chatParticipantsMap = new Map<string, string[]>();
+      allParticipants.forEach(p => {
+        if (!chatParticipantsMap.has(p.chatId)) {
+          chatParticipantsMap.set(p.chatId, []);
+        }
+        chatParticipantsMap.get(p.chatId)?.push(p.userId);
+      });
 
+      // Find matching chat
+      let matchingChatId: string | null = null;
+
+      for (const [chatId, currentParticipantIds] of chatParticipantsMap.entries()) {
         if (currentParticipantIds.length === participantIds.length &&
           participantIds.every(id => currentParticipantIds.includes(id))) {
-
-          const messagesData = await db
-            .select()
-            .from(messages)
-            .where(eq(messages.chatId, chatId))
-            .orderBy(desc(messages.timestamp))
-            .limit(20);
-
-          const chatMessages = messagesData.map(m => ({
-            id: m.id,
-            senderId: m.senderId,
-            text: m.text,
-            timestamp: m.timestamp,
-            status: (m.status as 'sent' | 'delivered' | 'read') || 'sent',
-            type: (m.type as 'text' | 'image') || 'text',
-            metadata: m.metadata ? JSON.parse(m.metadata) : undefined,
-            isDeleted: m.isDeleted || false,
-            isEdited: m.isEdited || false,
-          }));
-
-          return {
-            id: chatId,
-            participants: currentParticipantIds,
-            messages: chatMessages,
-            lastMessage: chatMessages.find(m => !m.isDeleted)
-          };
+          matchingChatId = chatId;
+          break;
         }
+      }
+
+      if (matchingChatId) {
+        const messagesData = await db
+          .select()
+          .from(messages)
+          .where(eq(messages.chatId, matchingChatId))
+          .orderBy(desc(messages.timestamp))
+          .limit(20);
+
+        const chatMessages = messagesData.map(m => ({
+          id: m.id,
+          senderId: m.senderId,
+          text: m.text,
+          timestamp: m.timestamp,
+          status: (m.status as MessageStatus) || MessageStatus.SENT,
+          type: (m.type as MessageType) || MessageType.TEXT,
+          metadata: m.metadata ? JSON.parse(m.metadata) : undefined,
+          isDeleted: m.isDeleted || false,
+          isEdited: m.isEdited || false,
+        }));
+
+        return {
+          id: matchingChatId,
+          participants: chatParticipantsMap.get(matchingChatId) || [],
+          messages: chatMessages,
+          lastMessage: chatMessages.find(m => !m.isDeleted)
+        };
       }
 
       return null;
@@ -220,10 +231,10 @@ export const ChatService = {
     chatId: string,
     text: string,
     senderId: string,
-    type: 'text' | 'image' = 'text',
+    type: MessageType = MessageType.TEXT,
     metadata?: Message['metadata']
   ): Promise<Message | null> {
-    if (type === 'text' && !text.trim()) return null;
+    if (type === MessageType.TEXT && !text.trim()) return null;
 
     try {
       const messageId = `msg${Date.now()}`;
@@ -235,7 +246,7 @@ export const ChatService = {
         senderId: senderId,
         text: text,
         timestamp: timestamp,
-        status: 'sent',
+        status: MessageStatus.SENT,
         type: type,
         metadata: metadata ? JSON.stringify(metadata) : null,
       });
@@ -245,7 +256,7 @@ export const ChatService = {
         senderId,
         text,
         timestamp,
-        status: 'sent',
+        status: MessageStatus.SENT,
         type,
         metadata,
       };

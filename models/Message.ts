@@ -1,10 +1,12 @@
+import { MessageStatus, MessageType } from '../constants/AppConstants';
+
 export interface Message {
   id: string;
   senderId: string;
   text: string;
   timestamp: number;
-  status: 'sent' | 'delivered' | 'read';
-  type: 'text' | 'image';
+  status: MessageStatus;
+  type: MessageType;
   metadata?: {
     uri?: string;
     width?: number;
