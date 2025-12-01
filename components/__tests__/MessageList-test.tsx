@@ -1,15 +1,14 @@
 import React from 'react';
-import { FlatList } from 'react-native';
 import renderer from 'react-test-renderer';
-import { MessageBubble } from '../MessageBubble';
-import { Message } from '@/hooks/useChats';
+import MessageBubble from '../MessageBubble';
+import { Message } from '@/models';
+import { MessageStatus, MessageType } from '@/constants/AppConstants';
 
-// Mock useColorScheme
-jest.mock('@/hooks/useColorScheme', () => ({
+jest.mock('@/hooks', () => ({
   useColorScheme: () => 'light',
+  useThemeColor: () => '#11181C',
 }));
 
-// Mock IconSymbol
 jest.mock('@/components/ui/IconSymbol', () => ({
   IconSymbol: 'IconSymbol',
 }));
@@ -19,8 +18,9 @@ describe('MessageBubble Optimization', () => {
     id: '1',
     text: 'Hello world',
     senderId: 'user1',
-    timestamp: 1630000000000,
-    status: 'sent',
+    timestamp: 1600000000000,
+    status: MessageStatus.SENT,
+    type: MessageType.TEXT,
   };
 
   it('renders correctly and matches snapshot', () => {
@@ -37,7 +37,3 @@ describe('MessageBubble Optimization', () => {
     expect(tree).toMatchSnapshot();
   });
 });
-
-// We cannot easily test FlatList virtualization props with unit tests effectively
-// without mounting the full screen, but we can verify the component structure if we had the screen test.
-// For now, we focus on the bubble component which was optimized.

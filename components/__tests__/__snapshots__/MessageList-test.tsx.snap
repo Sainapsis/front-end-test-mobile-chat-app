@@ -2,6 +2,35 @@
 
 exports[`MessageBubble Optimization renders correctly and matches snapshot 1`] = `
 <View
+  accessibilityState={
+    {
+      "busy": undefined,
+      "checked": undefined,
+      "disabled": undefined,
+      "expanded": undefined,
+      "selected": undefined,
+    }
+  }
+  accessibilityValue={
+    {
+      "max": undefined,
+      "min": undefined,
+      "now": undefined,
+      "text": undefined,
+    }
+  }
+  accessible={true}
+  collapsable={false}
+  focusable={true}
+  onBlur={[Function]}
+  onClick={[Function]}
+  onFocus={[Function]}
+  onResponderGrant={[Function]}
+  onResponderMove={[Function]}
+  onResponderRelease={[Function]}
+  onResponderTerminate={[Function]}
+  onResponderTerminationRequest={[Function]}
+  onStartShouldSetResponder={[Function]}
   style={
     [
       {
@@ -98,7 +127,7 @@ exports[`MessageBubble Optimization renders correctly and matches snapshot 1`] =
           ]
         }
       >
-        12:46 PM
+        07:26 AM
       </Text>
       <View
         style={
@@ -120,6 +149,35 @@ exports[`MessageBubble Optimization renders correctly and matches snapshot 1`] =
 
 exports[`MessageBubble Optimization renders other user message correctly 1`] = `
 <View
+  accessibilityState={
+    {
+      "busy": undefined,
+      "checked": undefined,
+      "disabled": undefined,
+      "expanded": undefined,
+      "selected": undefined,
+    }
+  }
+  accessibilityValue={
+    {
+      "max": undefined,
+      "min": undefined,
+      "now": undefined,
+      "text": undefined,
+    }
+  }
+  accessible={true}
+  collapsable={false}
+  focusable={true}
+  onBlur={[Function]}
+  onClick={[Function]}
+  onFocus={[Function]}
+  onResponderGrant={[Function]}
+  onResponderMove={[Function]}
+  onResponderRelease={[Function]}
+  onResponderTerminate={[Function]}
+  onResponderTerminationRequest={[Function]}
+  onStartShouldSetResponder={[Function]}
   style={
     [
       {
@@ -214,7 +272,7 @@ exports[`MessageBubble Optimization renders other user message correctly 1`] = `
           ]
         }
       >
-        12:46 PM
+        07:26 AM
       </Text>
     </View>
   </View>

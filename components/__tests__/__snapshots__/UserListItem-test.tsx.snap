@@ -1,0 +1,190 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`UserListItem renders correctly 1`] = `
+<View
+  accessibilityState={
+    {
+      "busy": undefined,
+      "checked": undefined,
+      "disabled": undefined,
+      "expanded": undefined,
+      "selected": undefined,
+    }
+  }
+  accessibilityValue={
+    {
+      "max": undefined,
+      "min": undefined,
+      "now": undefined,
+      "text": undefined,
+    }
+  }
+  accessible={true}
+  collapsable={false}
+  focusable={true}
+  onBlur={[Function]}
+  onClick={[Function]}
+  onFocus={[Function]}
+  onResponderGrant={[Function]}
+  onResponderMove={[Function]}
+  onResponderRelease={[Function]}
+  onResponderTerminate={[Function]}
+  onResponderTerminationRequest={[Function]}
+  onStartShouldSetResponder={[Function]}
+  style={
+    [
+      {
+        "alignItems": "center",
+        "borderRadius": 20,
+        "elevation": 3,
+        "flexDirection": "row",
+        "padding": 16,
+        "shadowOffset": {
+          "height": 2,
+          "width": 0,
+        },
+        "shadowOpacity": 0.08,
+        "shadowRadius": 8,
+      },
+      {
+        "backgroundColor": "#FFFFFF",
+        "shadowColor": "#888",
+      },
+      undefined,
+    ]
+  }
+>
+  <Avatar
+    size={50}
+    user={
+      {
+        "avatar": "test.jpg",
+        "id": "1",
+        "name": "Test User",
+        "status": "online",
+      }
+    }
+  />
+  <View
+    style={
+      {
+        "flex": 1,
+        "marginLeft": 16,
+      }
+    }
+  >
+    <ThemedText
+      type="defaultSemiBold"
+    >
+      Test User
+    </ThemedText>
+    <ThemedText
+      style={
+        {
+          "color": "#8F8F8F",
+          "fontSize": 14,
+          "marginTop": 4,
+        }
+      }
+    >
+      Online
+    </ThemedText>
+  </View>
+</View>
+`;
+
+exports[`UserListItem renders correctly when selected 1`] = `
+<View
+  accessibilityState={
+    {
+      "busy": undefined,
+      "checked": undefined,
+      "disabled": undefined,
+      "expanded": undefined,
+      "selected": undefined,
+    }
+  }
+  accessibilityValue={
+    {
+      "max": undefined,
+      "min": undefined,
+      "now": undefined,
+      "text": undefined,
+    }
+  }
+  accessible={true}
+  collapsable={false}
+  focusable={true}
+  onBlur={[Function]}
+  onClick={[Function]}
+  onFocus={[Function]}
+  onResponderGrant={[Function]}
+  onResponderMove={[Function]}
+  onResponderRelease={[Function]}
+  onResponderTerminate={[Function]}
+  onResponderTerminationRequest={[Function]}
+  onStartShouldSetResponder={[Function]}
+  style={
+    [
+      {
+        "alignItems": "center",
+        "borderRadius": 20,
+        "elevation": 3,
+        "flexDirection": "row",
+        "padding": 16,
+        "shadowOffset": {
+          "height": 2,
+          "width": 0,
+        },
+        "shadowOpacity": 0.08,
+        "shadowRadius": 8,
+      },
+      {
+        "backgroundColor": "#FFFFFF",
+        "shadowColor": "#888",
+      },
+      {
+        "borderColor": "#007AFF",
+        "borderWidth": 2,
+      },
+    ]
+  }
+>
+  <Avatar
+    size={50}
+    user={
+      {
+        "avatar": "test.jpg",
+        "id": "1",
+        "name": "Test User",
+        "status": "online",
+      }
+    }
+  />
+  <View
+    style={
+      {
+        "flex": 1,
+        "marginLeft": 16,
+      }
+    }
+  >
+    <ThemedText
+      type="defaultSemiBold"
+    >
+      Test User
+    </ThemedText>
+    <ThemedText
+      style={
+        {
+          "color": "#8F8F8F",
+          "fontSize": 14,
+          "marginTop": 4,
+        }
+      }
+    >
+      Online
+    </ThemedText>
+  </View>
+</View>
+`;
