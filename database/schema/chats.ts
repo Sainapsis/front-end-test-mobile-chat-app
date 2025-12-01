@@ -17,8 +17,8 @@ export const messages = sqliteTable("messages", {
   text: text("text").notNull(),
   timestamp: integer("timestamp").notNull(),
   status: text("status").notNull().default("sent"),
-  type: text("type").notNull().default("text"), // 'text' | 'image'
-  metadata: text("metadata"), // JSON string for image info (uri, width, height, etc.)
+  type: text("type").notNull().default("text"), 
+  metadata: text("metadata"), 
   isDeleted: integer("is_deleted", { mode: "boolean" }).default(false),
   isEdited: integer("is_edited", { mode: "boolean" }).default(false),
 }); 
