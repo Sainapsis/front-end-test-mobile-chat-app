@@ -1,4 +1,3 @@
-import { User } from '@/models/User';
 import { UserStatus } from '@/constants/AppConstants';
 
 export const STATUS_COLORS: Record<UserStatus, string> = {
