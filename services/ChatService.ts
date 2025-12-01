@@ -7,7 +7,6 @@ import { Chat } from '../models/Chat';
 export const ChatService = {
   async getUserChats(currentUserId: string): Promise<Chat[]> {
     try {
-      // Get chat IDs where the user is a participant
       const participantRows = await db
         .select()
         .from(chatParticipants)
@@ -19,9 +18,7 @@ export const ChatService = {
         return [];
       }
 
-      // Build the complete chat objects
       const loadedChats = await Promise.all(chatIds.map(async (chatId) => {
-        // Get the chat
         const chatData = await db
           .select()
           .from(chats)
@@ -29,7 +26,6 @@ export const ChatService = {
 
         if (chatData.length === 0) return null;
 
-        // Get participants
         const participantsData = await db
           .select()
           .from(chatParticipants)
@@ -37,8 +33,6 @@ export const ChatService = {
 
         const participantIds = participantsData.map(p => p.userId);
 
-        // Get messages - ORDERED BY TIMESTAMP DESCENDING for correct chat display (newest at bottom when inverted)
-        // We use inverted FlatList in the UI, so we need [Newest, ..., Oldest]
         const messagesData = await db
           .select()
           .from(messages)
@@ -58,10 +52,7 @@ export const ChatService = {
           isEdited: m.isEdited || false,
         }));
 
-        // Determine last message (First in the list now because it's DESC)
-        const lastMessage = chatMessages.length > 0
-          ? chatMessages[0]
-          : undefined;
+        const lastMessage = chatMessages.find(m => !m.isDeleted);
 
         const chat: Chat = {
           id: chatId,
@@ -128,20 +119,82 @@ export const ChatService = {
     }
   },
 
+  async getExistingChatByParticipants(participantIds: string[]): Promise<Chat | null> {
+    try {
+      if (participantIds.length === 0) return null;
+
+      const firstUserId = participantIds[0];
+      const userChats = await db
+        .select({ chatId: chatParticipants.chatId })
+        .from(chatParticipants)
+        .where(eq(chatParticipants.userId, firstUserId));
+
+      const candidateChatIds = userChats.map(c => c.chatId);
+
+      for (const chatId of candidateChatIds) {
+
+        const participants = await db
+          .select()
+          .from(chatParticipants)
+          .where(eq(chatParticipants.chatId, chatId));
+
+        const currentParticipantIds = participants.map(p => p.userId);
+
+        if (currentParticipantIds.length === participantIds.length &&
+          participantIds.every(id => currentParticipantIds.includes(id))) {
+
+          const messagesData = await db
+            .select()
+            .from(messages)
+            .where(eq(messages.chatId, chatId))
+            .orderBy(desc(messages.timestamp))
+            .limit(20);
+
+          const chatMessages = messagesData.map(m => ({
+            id: m.id,
+            senderId: m.senderId,
+            text: m.text,
+            timestamp: m.timestamp,
+            status: (m.status as 'sent' | 'delivered' | 'read') || 'sent',
+            type: (m.type as 'text' | 'image') || 'text',
+            metadata: m.metadata ? JSON.parse(m.metadata) : undefined,
+            isDeleted: m.isDeleted || false,
+            isEdited: m.isEdited || false,
+          }));
+
+          return {
+            id: chatId,
+            participants: currentParticipantIds,
+            messages: chatMessages,
+            lastMessage: chatMessages.find(m => !m.isDeleted)
+          };
+        }
+      }
+
+      return null;
+    } catch (error) {
+      console.error('Error checking existing chat:', error);
+      throw error;
+    }
+  },
+
   async createChat(currentUserId: string, participantIds: string[]): Promise<Chat | null> {
     if (!currentUserId || !participantIds.includes(currentUserId)) {
       return null;
     }
 
     try {
+      const existingChat = await this.getExistingChatByParticipants(participantIds);
+      if (existingChat) {
+        return existingChat;
+      }
+
       const chatId = `chat${Date.now()}`;
 
-      // Insert new chat
       await db.insert(chats).values({
         id: chatId,
       });
 
-      // Insert participants
       for (const userId of participantIds) {
         await db.insert(chatParticipants).values({
           id: `cp-${chatId}-${userId}`,
@@ -176,7 +229,6 @@ export const ChatService = {
       const messageId = `msg${Date.now()}`;
       const timestamp = Date.now();
 
-      // Insert new message
       await db.insert(messages).values({
         id: messageId,
         chatId: chatId,
@@ -221,14 +273,24 @@ export const ChatService = {
     try {
       await db
         .update(messages)
-        .set({
-          text: newText,
-          isEdited: true
-        })
+        .set({ text: newText, isEdited: true })
         .where(eq(messages.id, messageId));
     } catch (error) {
       console.error('Error editing message:', error);
       throw error;
     }
-  }
+  },
+
+  async deleteChat(chatId: string): Promise<void> {
+    try {
+      await db.delete(messages).where(eq(messages.chatId, chatId));
+
+      await db.delete(chatParticipants).where(eq(chatParticipants.chatId, chatId));
+
+      await db.delete(chats).where(eq(chats.id, chatId));
+    } catch (error) {
+      console.error('Error deleting chat:', error);
+      throw error;
+    }
+  },
 };

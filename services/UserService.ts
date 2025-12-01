@@ -7,8 +7,6 @@ export const UserService = {
   async getUsers(): Promise<User[]> {
     try {
       const usersData = await db.select().from(users);
-      // Cast to User type to ensure strict typing if needed, 
-      // though Drizzle infers it mostly correct.
       return usersData as User[];
     } catch (error) {
       console.error('Error loading users:', error);
