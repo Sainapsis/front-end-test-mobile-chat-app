@@ -6,6 +6,7 @@ interface ChatsState {
   chats: Chat[];
   loading: boolean;
   fetchChats: (userId: string) => Promise<void>;
+  getExistingChat: (participantIds: string[]) => Promise<Chat | null>;
   createChat: (currentUserId: string, participantIds: string[]) => Promise<Chat | null>;
   sendMessage: (
     chatId: string,
@@ -18,6 +19,7 @@ interface ChatsState {
   markAsRead: (chatId: string, userId: string) => Promise<void>;
   deleteMessage: (chatId: string, messageId: string) => Promise<boolean>;
   editMessage: (chatId: string, messageId: string, newText: string) => Promise<boolean>;
+  deleteChat: (chatId: string) => Promise<boolean>;
   clearChats: () => void;
 }
 
@@ -37,6 +39,15 @@ export const useChatsStore = create<ChatsState>((set) => ({
     } catch (error) {
       console.error('Error loading chats:', error);
       set({ loading: false });
+    }
+  },
+
+  getExistingChat: async (participantIds: string[]) => {
+    try {
+      return await ChatService.getExistingChatByParticipants(participantIds);
+    } catch (error) {
+      console.error('Error checking existing chat:', error);
+      return null;
     }
   },
 
@@ -123,7 +134,7 @@ export const useChatsStore = create<ChatsState>((set) => ({
             return {
               ...chat,
               messages: updatedMessages,
-              lastMessage: updatedMessages.length > 0 ? updatedMessages[0] : undefined,
+              lastMessage: updatedMessages.find(m => !m.isDeleted),
             };
           }
           return chat;
@@ -146,9 +157,13 @@ export const useChatsStore = create<ChatsState>((set) => ({
               }
               return msg;
             });
+
+            const lastMessage = updatedMessages.find(m => !m.isDeleted);
+
             return {
               ...chat,
               messages: updatedMessages,
+              lastMessage,
             };
           }
           return chat;
@@ -184,6 +199,19 @@ export const useChatsStore = create<ChatsState>((set) => ({
       return true;
     } catch (error) {
       console.error('Error editing message:', error);
+      return false;
+    }
+  },
+
+  deleteChat: async (chatId: string) => {
+    try {
+      await ChatService.deleteChat(chatId);
+      set((state) => ({
+        chats: state.chats.filter((chat) => chat.id !== chatId),
+      }));
+      return true;
+    } catch (error) {
+      console.error('Error deleting chat:', error);
       return false;
     }
   },

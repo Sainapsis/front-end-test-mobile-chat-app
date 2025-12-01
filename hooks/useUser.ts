@@ -1,22 +1,27 @@
 import { useEffect } from 'react';
 import { useUserStore } from './stores/useUserStore';
+import { useDatabase } from './useDatabase';
 import { User } from '../models/User';
 
 export { User };
 
 export function useUser() {
-  const { 
-    users, 
-    currentUser, 
-    login, 
-    logout, 
+  const {
+    users,
+    currentUser,
+    login,
+    logout,
     loading,
-    fetchUsers 
+    fetchUsers
   } = useUserStore();
 
+  const { isInitialized } = useDatabase();
+
   useEffect(() => {
-    fetchUsers();
-  }, []);
+    if (isInitialized) {
+      fetchUsers();
+    }
+  }, [isInitialized]);
 
   return {
     users,

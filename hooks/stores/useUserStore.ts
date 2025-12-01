@@ -14,7 +14,7 @@ interface UserState {
 export const useUserStore = create<UserState>((set) => ({
   users: [],
   currentUser: null,
-  loading: true, // Initial loading state
+  loading: true, 
   
   fetchUsers: async () => {
     set({ loading: true });
