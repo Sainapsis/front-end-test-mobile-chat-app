@@ -3,6 +3,7 @@ import { db } from '../../database/db';
 import { chats, chatParticipants, messages } from '../../database/schema';
 import { eq, and, desc, sql } from 'drizzle-orm';
 
+// Should be in another file
 export interface Message {
   id: string;
   senderId: string;
@@ -10,6 +11,7 @@ export interface Message {
   timestamp: number;
 }
 
+// Should be in another file
 export interface Chat {
   id: string;
   participants: string[];
@@ -17,6 +19,7 @@ export interface Chat {
   lastMessage?: Message;
 }
 
+// Is redundant with useChats.ts, can be simplified in one single hook
 export function useChatsDb(currentUserId: string | null) {
   const [userChats, setUserChats] = useState<Chat[]>([]);
   const [loading, setLoading] = useState(true);
