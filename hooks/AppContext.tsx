@@ -1,8 +1,11 @@
-import React, { createContext, useContext, ReactNode } from 'react';
-import { useUser, User } from './useUser';
-import { useChats, Chat } from './useChats';
-import { DatabaseProvider } from '../database/DatabaseProvider';
-import { useDatabase } from './useDatabase';
+// Libs
+import React, { createContext, useContext, ReactNode } from "react";
+
+// Hooks
+import { useUser, User } from "./useUser";
+import { useChats, Chat } from "./useChats";
+import { useDatabase } from "./useDatabase";
+import { AppQueryProvider } from "@/context/server/AppQueryProvider";
 
 type AppContextType = {
   users: User[];
@@ -38,9 +41,9 @@ function AppContent({ children }: { children: ReactNode }) {
 
 export function AppProvider({ children }: { children: ReactNode }) {
   return (
-    <DatabaseProvider>
+    <AppQueryProvider>
       <AppContent>{children}</AppContent>
-    </DatabaseProvider>
+    </AppQueryProvider>
   );
 }
 

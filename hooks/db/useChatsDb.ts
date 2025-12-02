@@ -1,7 +1,16 @@
+// Libs
 import { useState, useEffect, useCallback } from 'react';
+import { eq, and, desc, sql } from 'drizzle-orm';
+
+// Context and hooks
+import { FetchPage } from '@/context/server/hooks/useMessagesPaginated';
+
+// Interfaces and types
+import { IMessage } from '@/interfaces';
+
+// Database
 import { db } from '../../database/db';
 import { chats, chatParticipants, messages } from '../../database/schema';
-import { eq, and, desc, sql } from 'drizzle-orm';
 
 // Should be in another file
 export interface Message {
@@ -186,10 +195,30 @@ export function useChatsDb(currentUserId: string | null) {
     }
   }, []);
 
+  const getChatMessages = useCallback(async ({ chatId, page, pageSize }: { chatId: string, page: number, pageSize: number }): Promise<FetchPage> => {
+      const messagesData = await db
+        .select()
+        .from(messages)
+        .where(eq(messages.chatId, chatId))
+        .orderBy(desc(messages.timestamp))
+        .limit(pageSize)
+        .offset((page - 1) * pageSize)
+
+      const messagesListed: IMessage[] = messagesData.map(m => ({
+        id: m.id,
+        senderId: m.senderId,
+        text: m.text,
+        timestamp: m.timestamp,
+      }))
+
+      return { messages: messagesListed, nextCursor: page + 1 };
+  }, [])
+  
   return {
     chats: userChats,
     createChat,
     sendMessage,
+    getChatMessages,
     loading,
   };
 } 

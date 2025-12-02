@@ -30,6 +30,15 @@ const mockUsers = [
 ];
 
 // Initial chat data (similar to useChats)
+function generateMessages(count: number) {
+  return Array.from({ length: count }, (_, i) => ({
+    id: `msg-${i}-${Math.random()}`, // Is not even remotely good, but works for seeding
+    timestamp: Date.now() - ((count - i) * 60000),
+    senderId: `user${(i % 5) + 1}`,
+    text: `Message ${i+1}`
+  }));
+}
+
 const initialChats = [
   {
     id: 'chat1',
@@ -52,14 +61,7 @@ const initialChats = [
   {
     id: 'chat2',
     participants: ['1', '3'],
-    messages: [
-      {
-        id: 'msg3',
-        senderId: '3',
-        text: 'Did you check the project?',
-        timestamp: Date.now() - 86400000,
-      },
-    ],
+    messages: generateMessages(200),
   },
 ];
 

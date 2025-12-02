@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
+// Libs
+import React, { useState, useRef } from 'react';
 import { 
   View, 
   StyleSheet, 
@@ -10,20 +11,28 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+
+// Context and Hooks
 import { useAppContext } from '@/hooks/AppContext';
+
+// Components
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { MessageBubble } from '@/components/MessageBubble';
 import { Avatar } from '@/components/Avatar';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import { useMessages } from '@/context/server/hooks/useMessages';
 
+// This should either be composed or hierarchized in order to be smaller and more readable.
 export default function ChatRoomScreen() {
   const { chatId } = useLocalSearchParams<{ chatId: string }>();
   const { currentUser, users, chats, sendMessage } = useAppContext();
   const [messageText, setMessageText] = useState('');
   const flatListRef = useRef<FlatList>(null);
   const router = useRouter();
-  
+
+  const { messages, fetchNextPage } = useMessages(chatId); // Communication with the server layer.
+
   const chat = chats.find(c => c.id === chatId);
   
   const chatParticipants = chat?.participants
@@ -41,14 +50,6 @@ export default function ChatRoomScreen() {
       setMessageText('');
     }
   };
-
-  useEffect(() => {
-    if (chat?.messages.length && flatListRef.current) {
-      setTimeout(() => {
-        flatListRef.current?.scrollToEnd({ animated: true });
-      }, 100);
-    }
-  }, [chat?.messages.length]);
 
   if (!chat || !currentUser) {
     return (
@@ -87,9 +88,10 @@ export default function ChatRoomScreen() {
         }} 
       />
 
+      {/** This must be moved to a component */}
       <FlatList
         ref={flatListRef}
-        data={chat.messages}
+        data={messages}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <MessageBubble
@@ -97,6 +99,8 @@ export default function ChatRoomScreen() {
             isCurrentUser={item.senderId === currentUser.id}
           />
         )}
+        onEndReached={() => fetchNextPage()}
+        inverted={messages.length !== 0}
         contentContainerStyle={styles.messagesContainer}
         ListEmptyComponent={() => (
           <ThemedView style={styles.emptyContainer}>
