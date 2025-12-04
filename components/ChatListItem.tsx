@@ -1,14 +1,14 @@
 // Libs
-import React, { useMemo } from 'react';
-import { useNavigation } from 'expo-router';
-import { View, StyleSheet, Pressable } from 'react-native';
+import React, {useMemo} from 'react';
+import {useNavigation} from 'expo-router';
+import {View, StyleSheet, Pressable} from 'react-native';
 
 // Components
-import { Avatar } from './Avatar';
-import { ThemedText } from './ThemedText';
+import {Avatar} from './Avatar';
+import {ThemedText} from './ThemedText';
 
 // Interfaces
-import { IChat, IUser } from '@/interfaces';
+import {IChat, IUser} from '@/interfaces';
 
 interface ChatListItemProps {
   chat: IChat;
@@ -16,13 +16,13 @@ interface ChatListItemProps {
   users: IUser[];
 }
 
-export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
+export function ChatListItem({chat, currentUserId, users}: ChatListItemProps) {
   const navigation = useNavigation();
-  
+
   const otherParticipants = useMemo(() => {
     return chat.participants
-      .filter(id => id !== currentUserId)
-      .map(id => users.find(user => user.id === id))
+      .filter((id) => id !== currentUserId)
+      .map((id) => users.find((user) => user.id === id))
       .filter(Boolean) as IUser[];
   }, [chat.participants, currentUserId, users]);
 
@@ -36,23 +36,23 @@ export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) 
     }
   }, [otherParticipants]);
 
-  const handlePress = () => navigation.navigate('ChatRoom' as never, { chatId: chat.id } as never);
+  const handlePress = () => navigation.navigate('ChatRoom' as never, {chatId: chat.id} as never);
 
   const timeString = useMemo(() => {
     if (!chat.lastMessage) return '';
-    
+
     const date = new Date(chat.lastMessage.timestamp);
     const now = new Date();
     const diffInDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     if (diffInDays === 0) {
-      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return date.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
     } else if (diffInDays === 1) {
       return 'Yesterday';
     } else if (diffInDays < 7) {
-      return date.toLocaleDateString([], { weekday: 'short' });
+      return date.toLocaleDateString([], {weekday: 'short'});
     } else {
-      return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+      return date.toLocaleDateString([], {month: 'short', day: 'numeric'});
     }
   }, [chat.lastMessage]);
 
@@ -61,29 +61,22 @@ export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) 
 
   return (
     <Pressable style={styles.container} onPress={handlePress}>
-      <Avatar 
-        user={otherParticipants[0]} 
-        size={50}
-      />
+      <Avatar user={otherParticipants[0]} size={50} />
       <View style={styles.contentContainer}>
         <View style={styles.topRow}>
           <ThemedText type="defaultSemiBold" numberOfLines={1} style={styles.name}>
             {chatName}
           </ThemedText>
-          {timeString && (
-            <ThemedText style={styles.time}>{timeString}</ThemedText>
-          )}
+          {timeString && <ThemedText style={styles.time}>{timeString}</ThemedText>}
         </View>
         <View style={styles.bottomRow}>
           {chat.lastMessage && (
-            <ThemedText 
+            <ThemedText
               numberOfLines={1}
-              style={[
-                styles.lastMessage,
-                isCurrentUserLastSender && styles.currentUserMessage
-              ]}
+              style={[styles.lastMessage, isCurrentUserLastSender && styles.currentUserMessage]}
             >
-              {isCurrentUserLastSender && 'You: '}{lastMessageIsDeleted ? "Message deleted" : chat.lastMessage.text}
+              {isCurrentUserLastSender && 'You: '}
+              {lastMessageIsDeleted ? 'Message deleted' : chat.lastMessage.text}
             </ThemedText>
           )}
         </View>
@@ -131,4 +124,4 @@ const styles = StyleSheet.create({
   currentUserMessage: {
     fontStyle: 'italic',
   },
-}); 
+});

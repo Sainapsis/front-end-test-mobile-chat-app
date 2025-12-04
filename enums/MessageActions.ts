@@ -1,4 +1,4 @@
 export enum MessageActions {
-    DELETE = "delete",
-    EDIT = "edit"
+  DELETE = 'delete',
+  EDIT = 'edit',
 }

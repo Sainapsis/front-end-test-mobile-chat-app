@@ -1,19 +1,19 @@
 // Libs
-import React from "react";
-import { StyleSheet, Pressable, SafeAreaView } from "react-native";
+import React from 'react';
+import {StyleSheet, Pressable, SafeAreaView} from 'react-native';
 
 // Components
-import { Avatar } from "@/components/Avatar";
-import { ThemedText } from "@/components/ThemedText";
-import { ThemedView } from "@/components/ThemedView";
-import { IconSymbol } from "@/components/ui/IconSymbol";
+import {Avatar} from '@/components/Avatar';
+import {ThemedText} from '@/components/ThemedText';
+import {ThemedView} from '@/components/ThemedView';
+import {IconSymbol} from '@/components/ui/IconSymbol';
 
 // Context and hooks
-import { useUsers } from "@/hooks/server/user/useUsers";
-import { useUserStore } from "@/hooks/UI/user/useUserStore";
+import {useUsers} from '@/hooks/server/user/useUsers';
+import {useUserStore} from '@/hooks/UI/user/useUserStore';
 
 export default function ProfileScreen() {
-  const { onLogout } = useUsers(); // Communication with server layer.
+  const {onLogout} = useUsers(); // Communication with server layer.
   const currentUser = useUserStore((state) => state.currentUser); // Communication with UI store.
 
   if (!currentUser) {
@@ -32,8 +32,7 @@ export default function ProfileScreen() {
           <ThemedView style={styles.profileInfo}>
             <ThemedText type="title">{currentUser.name}</ThemedText>
             <ThemedText style={styles.statusText}>
-              {currentUser.status.charAt(0).toUpperCase() +
-                currentUser.status.slice(1)}
+              {currentUser.status.charAt(0).toUpperCase() + currentUser.status.slice(1)}
             </ThemedText>
           </ThemedView>
         </ThemedView>
@@ -73,21 +72,21 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     padding: 20,
   },
   profileHeader: {
-    alignItems: "center",
+    alignItems: 'center',
     padding: 20,
   },
   profileInfo: {
-    alignItems: "center",
+    alignItems: 'center',
     marginTop: 16,
   },
   statusText: {
     fontSize: 16,
-    color: "#8F8F8F",
+    color: '#8F8F8F',
     marginTop: 4,
   },
   section: {
@@ -95,31 +94,31 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   infoRow: {
-    flexDirection: "row",
+    flexDirection: 'row',
     marginTop: 12,
   },
   infoLabel: {
-    fontWeight: "bold",
+    fontWeight: 'bold',
     marginRight: 10,
     width: 100,
   },
   buttonContainer: {
     flex: 1,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 80, // Add padding to ensure the button is visible above the tab bar
   },
   logoutButton: {
-    flexDirection: "row",
-    backgroundColor: "#FF3B30",
+    flexDirection: 'row',
+    backgroundColor: '#FF3B30',
     padding: 15,
     borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     marginHorizontal: 20,
   },
   logoutText: {
-    color: "white",
-    fontWeight: "bold",
+    color: 'white',
+    fontWeight: 'bold',
     marginLeft: 10,
   },
 });

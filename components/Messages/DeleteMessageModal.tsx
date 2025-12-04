@@ -1,41 +1,36 @@
 // Libs
-import { Button, Modal, StyleSheet, View } from "react-native";
+import {Button, Modal, StyleSheet, View} from 'react-native';
 
 // Components
-import { ThemedText } from "../ThemedText";
-import { MessageBubble } from "./MessageBubble";
+import {ThemedText} from '../ThemedText';
+import {MessageBubble} from './MessageBubble';
 
 // Hooks
-import { useMessagesStore } from "./store/useMessagesStore";
-import { useMessages } from "@/hooks/server/chat/useMessages";
+import {useMessagesStore} from './store/useMessagesStore';
+import {useMessages} from '@/hooks/server/chat/useMessages';
 
 // Enums
-import { MessageActions } from "@/enums";
+import {MessageActions} from '@/enums';
 
 export default function DeleteMessageModal() {
   const selectedMessage = useMessagesStore((state) => state.selectedMessage);
   const messageActionSelected = useMessagesStore((state) => state.actionSelected);
   const chatId = useMessagesStore((state) => state.chatId);
-  const { deleteMessage } = useMessages(chatId);
+  const {deleteMessage} = useMessages(chatId);
 
-  const visible = messageActionSelected === MessageActions.DELETE
-  if (!visible) return null
+  const visible = messageActionSelected === MessageActions.DELETE;
+  if (!visible) return null;
 
   const onDeleteMessage = async () => {
-    if (!selectedMessage) console.log("Error deleting the message, not selected message.")
+    if (!selectedMessage) console.log('Error deleting the message, not selected message.');
     const messageDeleted = await deleteMessage(selectedMessage!);
     if (messageDeleted) useMessagesStore.getState().closeMessageActions();
-  }
+  };
 
   const onCancel = () => useMessagesStore.getState().closeMessageActions();
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onCancel}
-    >
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.backdrop}>
         <View style={styles.container}>
           <ThemedText style={styles.title}>
@@ -43,21 +38,13 @@ export default function DeleteMessageModal() {
           </ThemedText>
           <MessageBubble message={selectedMessage!} isPreview={true} />
           <View style={styles.buttonsRow}>
-            <Button
-              title="Cancel"
-              onPress={onCancel}
-            />
-            <Button
-              title="Delete"
-              color="#d9534f"
-              onPress={onDeleteMessage}
-            />
+            <Button title="Cancel" onPress={onCancel} />
+            <Button title="Delete" color="#d9534f" onPress={onDeleteMessage} />
           </View>
         </View>
       </View>
     </Modal>
-
-  )
+  );
 }
 
 const styles = StyleSheet.create({

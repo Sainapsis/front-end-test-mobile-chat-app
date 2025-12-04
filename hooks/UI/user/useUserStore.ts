@@ -1,5 +1,5 @@
-import { IUser } from "@/interfaces";
-import { create } from "zustand";
+import {IUser} from '@/interfaces';
+import {create} from 'zustand';
 
 type UserStore = {
   users: IUser[];
@@ -16,8 +16,8 @@ export const useUserStore = create<UserStore>((set) => ({
   currentUser: null,
   isLoggedIn: false,
   loading: true,
-  setUsers: (users: IUser[]) => set({ users }),
+  setUsers: (users: IUser[]) => set({users}),
   setCurrentUser: (currentUser: IUser | null) =>
-    set((state) => ({ currentUser, isLoggedIn: currentUser !== null })),
-  setLoading: (loading: boolean) => set({ loading }),
+    set((state) => ({currentUser, isLoggedIn: currentUser !== null})),
+  setLoading: (loading: boolean) => set({loading}),
 }));

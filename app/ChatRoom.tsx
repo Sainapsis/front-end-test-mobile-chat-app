@@ -1,35 +1,29 @@
 // Libs
-import React, { useEffect } from 'react';
-import { 
-  View, 
-  StyleSheet,
-  Pressable, 
-  KeyboardAvoidingView, 
-  Platform
-} from 'react-native';
-import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+import React, {useEffect} from 'react';
+import {View, StyleSheet, Pressable, KeyboardAvoidingView, Platform} from 'react-native';
+import {useLocalSearchParams, Stack, useRouter} from 'expo-router';
+import {StatusBar} from 'expo-status-bar';
 
 // Context and Hooks
-import { useUserStore } from '@/hooks/UI/user/useUserStore';
-import { useChats } from '@/hooks/server/chat/useChats';
-import { MessageActions, useMessagesStore } from '@/components/Messages/store/useMessagesStore';
+import {useUserStore} from '@/hooks/UI/user/useUserStore';
+import {useChats} from '@/hooks/server/chat/useChats';
+import {useMessagesStore} from '@/components/Messages/store/useMessagesStore';
 
 // Components
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { Avatar } from '@/components/Avatar';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import {ThemedText} from '@/components/ThemedText';
+import {ThemedView} from '@/components/ThemedView';
+import {Avatar} from '@/components/Avatar';
+import {IconSymbol} from '@/components/ui/IconSymbol';
 import MessageList from '@/components/Messages/MessageList';
 import ChatInput from '@/components/Chat/ChatInput';
 
 // This should either be composed or hierarchized in order to be smaller and more readable.
 export default function ChatRoomScreen() {
-  const { chatId } = useLocalSearchParams<{ chatId: string }>();
+  const {chatId} = useLocalSearchParams<{chatId: string}>();
   const router = useRouter();
-  
+
   // Communication with the server layer.
-  const { chats } = useChats();
+  const {chats} = useChats();
 
   useEffect(() => {
     useMessagesStore.getState().setChatId(chatId);
@@ -38,17 +32,19 @@ export default function ChatRoomScreen() {
   // Communication with the store for UI needs.
   const currentUser = useUserStore((state) => state.currentUser);
   const users = useUserStore((state) => state.users);
-  
-  const chat = chats.find(c => c.id === chatId);
-  
-  const chatParticipants = chat?.participants
-    .filter(id => id !== currentUser?.id)
-    .map(id => users.find(user => user.id === id))
-    .filter(Boolean) || [];
-  
-  const chatName = chatParticipants.length === 1 
-    ? chatParticipants[0]?.name 
-    : `${chatParticipants[0]?.name || 'Unknown'} & ${chatParticipants.length - 1} other${chatParticipants.length > 1 ? 's' : ''}`;
+
+  const chat = chats.find((c) => c.id === chatId);
+
+  const chatParticipants =
+    chat?.participants
+      .filter((id) => id !== currentUser?.id)
+      .map((id) => users.find((user) => user.id === id))
+      .filter(Boolean) || [];
+
+  const chatName =
+    chatParticipants.length === 1
+      ? chatParticipants[0]?.name
+      : `${chatParticipants[0]?.name || 'Unknown'} & ${chatParticipants.length - 1} other${chatParticipants.length > 1 ? 's' : ''}`;
 
   if (!chat || !currentUser) {
     return (
@@ -64,31 +60,27 @@ export default function ChatRoomScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
     >
-        <StatusBar style="auto" />
-        <Stack.Screen 
-          options={{
-            headerTitle: () => (
-              <View style={styles.headerContainer}>
-                <Avatar 
-                  user={chatParticipants[0]} 
-                  size={32} 
-                  showStatus={false}
-                />
-                <ThemedText type="defaultSemiBold" numberOfLines={1}>
-                  {chatName}
-                </ThemedText>
-              </View>
-            ),
-            headerLeft: () => (
-              <Pressable onPress={() => router.back()}>
-                <IconSymbol name="chevron.left" size={24} color="#007AFF" />
-              </Pressable>
-            ),
-          }} 
-        />
+      <StatusBar style="auto" />
+      <Stack.Screen
+        options={{
+          headerTitle: () => (
+            <View style={styles.headerContainer}>
+              <Avatar user={chatParticipants[0]} size={32} showStatus={false} />
+              <ThemedText type="defaultSemiBold" numberOfLines={1}>
+                {chatName}
+              </ThemedText>
+            </View>
+          ),
+          headerLeft: () => (
+            <Pressable onPress={() => router.back()}>
+              <IconSymbol name="chevron.left" size={24} color="#007AFF" />
+            </Pressable>
+          ),
+        }}
+      />
 
-        <MessageList />
-        <ChatInput />
+      <MessageList />
+      <ChatInput />
     </KeyboardAvoidingView>
   );
 }
@@ -130,4 +122,4 @@ const styles = StyleSheet.create({
   disabledButton: {
     opacity: 0.5,
   },
-}); 
+});

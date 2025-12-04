@@ -1,5 +1,5 @@
-import { db } from './db';
-import { users, chats, chatParticipants, messages } from './schema';
+import {db} from './db';
+import {users, chats, chatParticipants, messages} from './schema';
 
 // Mock user data from the original useUser hook
 const mockUsers = [
@@ -31,11 +31,11 @@ const mockUsers = [
 
 // Initial chat data (similar to useChats)
 function generateMessages(count: number) {
-  return Array.from({ length: count }, (_, i) => ({
+  return Array.from({length: count}, (_, i) => ({
     id: `msg-${i}-${Math.random()}`, // Is not even remotely good, but works for seeding
-    timestamp: Date.now() - ((count - i) * 60000),
+    timestamp: Date.now() - (count - i) * 60000,
     senderId: `user${(i % 5) + 1}`,
-    text: `Message ${i+1}`,
+    text: `Message ${i + 1}`,
     isEdited: 0,
     isDeleted: 0,
   }));
@@ -57,7 +57,7 @@ const initialChats = [
       {
         id: 'msg2',
         senderId: '1',
-        text: 'I\'m good, thanks for asking!',
+        text: "I'm good, thanks for asking!",
         timestamp: Date.now() - 1800000,
         isEdited: 0,
         isDeleted: 0,
@@ -90,47 +90,53 @@ export async function seedDatabase() {
       console.log('Database already seeded, skipping...');
       return;
     }
-    
+
     console.log('Seeding database...');
-    
+
     // Insert users
     console.log('Seeding users...');
     for (const user of mockUsers) {
       await db.insert(users).values(user).onConflictDoNothing();
     }
-    
+
     // Insert chats and their relationships
     console.log('Seeding chats...');
     for (const chat of initialChats) {
       // Insert chat
-      await db.insert(chats).values({ id: chat.id }).onConflictDoNothing();
-      
+      await db.insert(chats).values({id: chat.id}).onConflictDoNothing();
+
       // Insert participants
       console.log(`Adding participants for chat ${chat.id}...`);
       for (const userId of chat.participants) {
-        await db.insert(chatParticipants).values({
-          id: `cp-${chat.id}-${userId}`,
-          chatId: chat.id,
-          userId,
-        }).onConflictDoNothing();
+        await db
+          .insert(chatParticipants)
+          .values({
+            id: `cp-${chat.id}-${userId}`,
+            chatId: chat.id,
+            userId,
+          })
+          .onConflictDoNothing();
       }
-      
+
       // Insert messages
       console.log(`Adding messages for chat ${chat.id}...`);
       for (const message of chat.messages) {
-        await db.insert(messages).values({
-          id: message.id,
-          chatId: chat.id,
-          senderId: message.senderId,
-          text: message.text,
-          timestamp: message.timestamp,
-        }).onConflictDoNothing();
+        await db
+          .insert(messages)
+          .values({
+            id: message.id,
+            chatId: chat.id,
+            senderId: message.senderId,
+            text: message.text,
+            timestamp: message.timestamp,
+          })
+          .onConflictDoNothing();
       }
     }
-    
+
     console.log('Database seeded successfully');
   } catch (error) {
     console.error('Error seeding database:', error);
     throw error;
   }
-} 
+}

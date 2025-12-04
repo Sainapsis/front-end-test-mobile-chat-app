@@ -1,7 +1,7 @@
-import { ReactNode } from "react";
+import {ReactNode} from 'react';
 
-import { DatabaseProvider } from "@/database/DatabaseProvider";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {DatabaseProvider} from '@/database/DatabaseProvider';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -13,12 +13,10 @@ export const queryClient = new QueryClient({
   },
 });
 
-export function AppQueryProvider({ children }: { children: ReactNode }) {
+export function AppQueryProvider({children}: {children: ReactNode}) {
   return (
     <DatabaseProvider>
-      <QueryClientProvider client={queryClient}>
-        {children}
-      </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </DatabaseProvider>
   );
 }

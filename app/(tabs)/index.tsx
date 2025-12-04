@@ -1,18 +1,18 @@
 // Libs
-import React, { useState } from 'react';
-import { useNavigation } from 'expo-router';
-import { FlatList, StyleSheet, Pressable, Modal } from 'react-native';
+import React, {useState} from 'react';
+import {useNavigation} from 'expo-router';
+import {FlatList, StyleSheet, Pressable, Modal} from 'react-native';
 
 // Context and Hooks
-import { useUserStore } from '@/hooks/UI/user/useUserStore';
-import { useChats } from '@/hooks/server/chat/useChats';
+import {useUserStore} from '@/hooks/UI/user/useUserStore';
+import {useChats} from '@/hooks/server/chat/useChats';
 
 // Components
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { ChatListItem } from '@/components/ChatListItem';
-import { UserListItem } from '@/components/UserListItem';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import {ThemedText} from '@/components/ThemedText';
+import {ThemedView} from '@/components/ThemedView';
+import {ChatListItem} from '@/components/ChatListItem';
+import {UserListItem} from '@/components/UserListItem';
+import {IconSymbol} from '@/components/ui/IconSymbol';
 
 export default function ChatsScreen() {
   const navigator = useNavigation();
@@ -20,15 +20,15 @@ export default function ChatsScreen() {
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
 
   // Communication with server layer.
-  const { chats, createChat } = useChats();
+  const {chats, createChat} = useChats();
 
   // Communication with UI store.
   const currentUser = useUserStore((state) => state.currentUser);
-  const users = useUserStore((state) => state.users)
+  const users = useUserStore((state) => state.users);
 
   const toggleUserSelection = (userId: string) => {
     if (selectedUsers.includes(userId)) {
-      setSelectedUsers(selectedUsers.filter(id => id !== userId));
+      setSelectedUsers(selectedUsers.filter((id) => id !== userId));
     } else {
       setSelectedUsers([...selectedUsers, userId]);
     }
@@ -38,7 +38,7 @@ export default function ChatsScreen() {
     if (currentUser && selectedUsers.length > 0) {
       const participants = [currentUser.id, ...selectedUsers];
       const chatCreated = await createChat(participants);
-      navigator.navigate('ChatRoom' as never, { chatId: chatCreated.id } as never);
+      navigator.navigate('ChatRoom' as never, {chatId: chatCreated.id} as never);
       setModalVisible(false);
       setSelectedUsers([]);
     }
@@ -55,10 +55,7 @@ export default function ChatsScreen() {
     <ThemedView style={styles.container}>
       <ThemedView style={styles.header}>
         <ThemedText type="title">Chats</ThemedText>
-        <Pressable
-          style={styles.newChatButton}
-          onPress={() => setModalVisible(true)}
-        >
+        <Pressable style={styles.newChatButton} onPress={() => setModalVisible(true)}>
           <IconSymbol name="plus" size={24} color="#007AFF" />
         </Pressable>
       </ThemedView>
@@ -66,12 +63,8 @@ export default function ChatsScreen() {
       <FlatList
         data={chats}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <ChatListItem
-            chat={item}
-            currentUserId={currentUser?.id || ''}
-            users={users}
-          />
+        renderItem={({item}) => (
+          <ChatListItem chat={item} currentUserId={currentUser?.id || ''} users={users} />
         )}
         ListEmptyComponent={renderEmptyComponent}
         contentContainerStyle={styles.listContainer}
@@ -90,22 +83,22 @@ export default function ChatsScreen() {
           <ThemedView style={styles.modalContent}>
             <ThemedView style={styles.modalHeader}>
               <ThemedText type="subtitle">New Chat</ThemedText>
-              <Pressable onPress={() => {
-                setModalVisible(false);
-                setSelectedUsers([]);
-              }}>
+              <Pressable
+                onPress={() => {
+                  setModalVisible(false);
+                  setSelectedUsers([]);
+                }}
+              >
                 <IconSymbol name="xmark" size={24} color="#007AFF" />
               </Pressable>
             </ThemedView>
 
-            <ThemedText style={styles.modalSubtitle}>
-              Select users to chat with
-            </ThemedText>
+            <ThemedText style={styles.modalSubtitle}>Select users to chat with</ThemedText>
 
             <FlatList
-              data={users.filter(user => user.id !== currentUser?.id)}
+              data={users.filter((user) => user.id !== currentUser?.id)}
               keyExtractor={(item) => item.id}
-              renderItem={({ item }) => (
+              renderItem={({item}) => (
                 <UserListItem
                   user={item}
                   onSelect={() => toggleUserSelection(item.id)}
@@ -116,16 +109,11 @@ export default function ChatsScreen() {
             />
 
             <Pressable
-              style={[
-                styles.createButton,
-                selectedUsers.length === 0 && styles.disabledButton
-              ]}
+              style={[styles.createButton, selectedUsers.length === 0 && styles.disabledButton]}
               onPress={handleCreateChat}
               disabled={selectedUsers.length === 0}
             >
-              <ThemedText style={styles.createButtonText}>
-                Create Chat
-              </ThemedText>
+              <ThemedText style={styles.createButtonText}>Create Chat</ThemedText>
             </Pressable>
           </ThemedView>
         </ThemedView>
@@ -182,7 +170,7 @@ const styles = StyleSheet.create({
     padding: 20,
     elevation: 5,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: {width: 0, height: 2},
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
   },

@@ -1,5 +1,7 @@
+/* eslint-disable react-hooks/rules-of-hooks */
+// Disabled this hooks to not deal with the config of Drizzle (I don't know the library and honestly don't want to deal with it for this project).
 import React from 'react';
-import { View } from 'react-native';
+import {View} from 'react-native';
 import * as SQLite from 'expo-sqlite';
 
 // We'll use this as a placeholder in case the plugin isn't available
@@ -37,7 +39,7 @@ export function DrizzleStudioDevTool() {
     // Ensure the hook is still called to maintain hook order
     useDrizzleStudio(null);
   }
-  
+
   // Return an empty view - the actual UI will be provided by the plugin if available
   return <View />;
-} 
+}

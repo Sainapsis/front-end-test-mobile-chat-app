@@ -1,13 +1,13 @@
 // Libs
-import React, { createContext, useContext, ReactNode } from "react";
+import React, {createContext, useContext, ReactNode} from 'react';
 
 // Context and Hooks
-import { useDatabase } from "./useDatabase";
-import { useUsers } from "./server/user/useUsers";
-import { AppQueryProvider } from "@/context/server/AppQueryProvider";
+import {useDatabase} from './useDatabase';
+import {useUsers} from './server/user/useUsers';
+import {AppQueryProvider} from '@/context/server/AppQueryProvider';
 
 // Interfaces
-import { IUser } from "@/interfaces";
+import {IUser} from '@/interfaces';
 
 type AppContextType = {
   users: IUser[];
@@ -17,10 +17,10 @@ type AppContextType = {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
-function AppContent({ children }: { children: ReactNode }) {
-  const { isInitialized } = useDatabase();
-  const { users } = useUsers();
-  const loading = !isInitialized
+function AppContent({children}: {children: ReactNode}) {
+  const {isInitialized} = useDatabase();
+  const {users} = useUsers();
+  const loading = !isInitialized;
 
   const value = {
     users,
@@ -31,7 +31,7 @@ function AppContent({ children }: { children: ReactNode }) {
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 
-export function AppProvider({ children }: { children: ReactNode }) {
+export function AppProvider({children}: {children: ReactNode}) {
   return (
     <AppQueryProvider>
       <AppContent>{children}</AppContent>
@@ -45,4 +45,4 @@ export function useAppContext() {
     throw new Error('useAppContext must be used within an AppProvider');
   }
   return context;
-} 
+}

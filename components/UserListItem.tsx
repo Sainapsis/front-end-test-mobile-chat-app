@@ -1,16 +1,16 @@
 import React from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
-import { ThemedText } from './ThemedText';
-import { Avatar } from './Avatar';
-import { User } from '@/hooks/useUser';
+import {View, StyleSheet, Pressable} from 'react-native';
+import {ThemedText} from './ThemedText';
+import {Avatar} from './Avatar';
+import {IUser} from '@/interfaces';
 
 interface UserListItemProps {
-  user: User;
-  onSelect?: (user: User) => void;
+  user: IUser;
+  onSelect?: (user: IUser) => void;
   isSelected?: boolean;
 }
 
-export function UserListItem({ user, onSelect, isSelected }: UserListItemProps) {
+export function UserListItem({user, onSelect, isSelected}: UserListItemProps) {
   const handlePress = () => {
     if (onSelect) {
       onSelect(user);
@@ -18,8 +18,8 @@ export function UserListItem({ user, onSelect, isSelected }: UserListItemProps) 
   };
 
   return (
-    <Pressable 
-      style={[styles.container, isSelected && styles.selectedContainer]} 
+    <Pressable
+      style={[styles.container, isSelected && styles.selectedContainer]}
       onPress={handlePress}
     >
       <Avatar user={user} size={50} />
@@ -53,4 +53,4 @@ const styles = StyleSheet.create({
     color: '#8F8F8F',
     marginTop: 4,
   },
-}); 
+});

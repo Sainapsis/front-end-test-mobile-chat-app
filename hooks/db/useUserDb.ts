@@ -1,16 +1,16 @@
 // Libs
-import { eq } from 'drizzle-orm';
-import { useState, useEffect, useCallback } from 'react';
+import {eq} from 'drizzle-orm';
+import {useState, useEffect, useCallback} from 'react';
 
 // Databse
-import { db } from '../../database/db';
-import { users } from '../../database/schema';
+import {db} from '../../database/db';
+import {users} from '../../database/schema';
 
 // Interfaces and types
-import { IUser } from '@/interfaces';
+import {IUser} from '@/interfaces';
 
 // Hooks
-import { useUserStore } from '../UI/user/useUserStore';
+import {useUserStore} from '../UI/user/useUserStore';
 
 export function useUserDb() {
   const [allUsers, setAllUsers] = useState<IUser[]>([]);
@@ -31,14 +31,14 @@ export function useUserDb() {
         setLoading(false);
       }
     };
-    
+
     loadUsers();
   }, []);
-  
+
   const login = useCallback(async (userId: string) => {
     try {
       const user = await db.select().from(users).where(eq(users.id, userId));
-      
+
       if (user && user.length > 0) {
         setCurrentUser(user[0]);
         return user[0];
@@ -67,4 +67,4 @@ export function useUserDb() {
     getCurrentUser,
     loading,
   };
-} 
+}

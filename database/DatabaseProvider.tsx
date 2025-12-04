@@ -1,7 +1,7 @@
-import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
-import { Text, View, ActivityIndicator, StyleSheet } from 'react-native';
-import { initializeDatabase } from './db';
-import { seedDatabase } from './seed';
+import React, {createContext, useState, useEffect, useContext, ReactNode} from 'react';
+import {Text, View, ActivityIndicator, StyleSheet} from 'react-native';
+import {initializeDatabase} from './db';
+import {seedDatabase} from './seed';
 
 interface DatabaseContextType {
   isInitialized: boolean;
@@ -19,7 +19,7 @@ interface DatabaseProviderProps {
   children: ReactNode;
 }
 
-export function DatabaseProvider({ children }: DatabaseProviderProps) {
+export function DatabaseProvider({children}: DatabaseProviderProps) {
   const [isInitialized, setIsInitialized] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [loading, setLoading] = useState(true);
@@ -33,11 +33,11 @@ export function DatabaseProvider({ children }: DatabaseProviderProps) {
         // Initialize the database schema
         await initializeDatabase();
         console.log('Database initialized');
-        
+
         // Seed the database with initial data
         await seedDatabase();
         console.log('Database seeded');
-        
+
         if (isMounted) {
           setIsInitialized(true);
           setLoading(false);
@@ -50,9 +50,9 @@ export function DatabaseProvider({ children }: DatabaseProviderProps) {
         }
       }
     }
-    
+
     setupDatabase();
-    
+
     return () => {
       isMounted = false;
     };
@@ -77,9 +77,7 @@ export function DatabaseProvider({ children }: DatabaseProviderProps) {
   }
 
   return (
-    <DatabaseContext.Provider value={{ isInitialized, error }}>
-      {children}
-    </DatabaseContext.Provider>
+    <DatabaseContext.Provider value={{isInitialized, error}}>{children}</DatabaseContext.Provider>
   );
 }
 
@@ -105,4 +103,4 @@ const styles = StyleSheet.create({
     color: 'red',
     textAlign: 'center',
   },
-}); 
+});
