@@ -1,5 +1,5 @@
 // Libs
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback } from 'react';
 import { eq, and, desc } from 'drizzle-orm';
 
 // Interfaces and types
@@ -55,7 +55,6 @@ export const useChatsDb = (currentUserId: string | null) => {
       return null;
     }
     
-    
     try {
       const chatIdWithParticipants = await checkParticipantsInChat(participantIds);
       if (chatIdWithParticipants !== null) return { id: chatIdWithParticipants };
@@ -96,6 +95,8 @@ export const useChatsDb = (currentUserId: string | null) => {
         chatId,
         text,
         timestamp,
+        isEdited: 0,
+        isDeleted: 0
       };
 
       // Insert new message
@@ -107,6 +108,28 @@ export const useChatsDb = (currentUserId: string | null) => {
       return null;
     }
   }, []);
+
+  const deleteMessageDb = useCallback(async (message: IMessage): Promise<boolean> => {
+    try {
+      const messageId = message.id;
+      await db.update(messages).set({ isDeleted: 1 }).where(eq(messages.id, messageId));
+      return true
+    } catch (error) {
+      console.error("Error deleting message: ", message, error)
+      return true
+    }
+  }, [])
+
+  const editMessageDb = useCallback(async (message: IMessage, newText: string): Promise<boolean> => {
+    try {
+      const messageId = message.id;
+      await db.update(messages).set({ isEdited: 1, text: newText }).where(eq(messages.id, messageId));
+      return true
+    } catch (error) {
+      console.error("Error editing message: ", message, error)
+      return true
+    }
+  }, [])
 
   const getChatMessages = useCallback(async ({ chatId, page, pageSize }: { chatId: string, page: number, pageSize: number }): Promise<FetchDataPaginated<IMessage>> => {
       const messagesData = await db
@@ -123,6 +146,8 @@ export const useChatsDb = (currentUserId: string | null) => {
         senderId: m.senderId,
         text: m.text,
         timestamp: m.timestamp,
+        isDeleted: m.isDeleted,
+        isEdited: m.isEdited
       }))
 
       return { data: { messages: messagesListed }, nextCursor: page + 1 };
@@ -176,7 +201,9 @@ export const useChatsDb = (currentUserId: string | null) => {
         senderId: m.senderId,
         text: m.text,
         timestamp: m.timestamp,
-        chatId
+        chatId,
+        isDeleted: m.isDeleted,
+        isEdited: m.isEdited
       }));
 
       // Determine last message
@@ -192,12 +219,14 @@ export const useChatsDb = (currentUserId: string | null) => {
     }
 
     return { data: { chats: loadedChats }, nextCursor: page + 1 }
-  }, [])
+  }, [currentUserId])
 
   return {
     createChatDb,
     sendMessage,
     getChatMessages,
     getUserChats,
+    deleteMessageDb,
+    editMessageDb
   };
 }

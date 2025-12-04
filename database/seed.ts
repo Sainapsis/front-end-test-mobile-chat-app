@@ -35,7 +35,9 @@ function generateMessages(count: number) {
     id: `msg-${i}-${Math.random()}`, // Is not even remotely good, but works for seeding
     timestamp: Date.now() - ((count - i) * 60000),
     senderId: `user${(i % 5) + 1}`,
-    text: `Message ${i+1}`
+    text: `Message ${i+1}`,
+    isEdited: 0,
+    isDeleted: 0,
   }));
 }
 
@@ -49,12 +51,16 @@ const initialChats = [
         senderId: '2',
         text: 'Hey, how are you?',
         timestamp: Date.now() - 3600000,
+        isEdited: 0,
+        isDeleted: 0,
       },
       {
         id: 'msg2',
         senderId: '1',
         text: 'I\'m good, thanks for asking!',
         timestamp: Date.now() - 1800000,
+        isEdited: 0,
+        isDeleted: 0,
       },
     ],
   },

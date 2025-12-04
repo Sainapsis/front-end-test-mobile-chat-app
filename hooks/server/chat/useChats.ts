@@ -1,4 +1,5 @@
 // Libs
+import { useCallback } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
 // Hooks
@@ -17,18 +18,17 @@ export function useChats(pageSize = 30) {
     queryKey: ["user_chats", currentUser?.id],
     queryFn: (
       { pageParam } // In real life this is a fetch to the backend
-    ) =>
-      getUserChats({
-        userId: currentUser?.id!,
-        page: pageParam as number,
-        pageSize,
-      }),
+    ) => getUserChats({
+      userId: currentUser?.id!,
+      page: pageParam as number,
+      pageSize,
+    }),
     getNextPageParam: (lastPage) => lastPage.nextCursor!,
     initialPageParam: 1,
     placeholderData: (previousData) => previousData,
   });
 
-  const chats = query.data?.pages.flatMap((p) => p.data.chats) ?? [];
+  const chats: IChat[] = query.data?.pages.flatMap((p) => p.data.chats) ?? [];
 
   const createChat = async (participantIds: string[]) => {
     const chatCreated = await createChatDb(participantIds);
@@ -36,9 +36,16 @@ export function useChats(pageSize = 30) {
     return chatCreated;
   }
 
+  const getChatById = useCallback((id: string): IChat | null => {
+    const chatsFound = chats.filter((c) => c.id === id);
+    if (chatsFound.length > 0) return chatsFound[0];
+    return null;
+  }, [chats]);
+
   return {
     ...query,
     chats,
-    createChat
+    createChat,
+    getChatById
   };
 }

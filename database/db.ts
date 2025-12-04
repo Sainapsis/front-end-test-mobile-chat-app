@@ -46,6 +46,8 @@ export async function initializeDatabase() {
         sender_id TEXT NOT NULL,
         text TEXT NOT NULL,
         timestamp INTEGER NOT NULL,
+        is_edited INTEGER DEFAULT 0,
+        is_deleted INTEGER DEFAULT 0,
         FOREIGN KEY (chat_id) REFERENCES chats (id)
       );
     `);

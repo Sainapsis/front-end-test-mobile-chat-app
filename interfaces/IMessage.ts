@@ -4,4 +4,6 @@ export interface IMessage {
   senderId: string;
   text: string;
   timestamp: number;
+  isDeleted: number;
+  isEdited: number;
 }

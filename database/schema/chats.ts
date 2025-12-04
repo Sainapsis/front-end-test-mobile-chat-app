@@ -16,4 +16,6 @@ export const messages = sqliteTable("messages", {
   senderId: text("sender_id").notNull(),
   text: text("text").notNull(),
   timestamp: integer("timestamp").notNull(),
-}); 
+  isEdited: integer("is_edited").default(0).notNull(), // This should be a boolean, but I faced too many errors using the boolean() function
+  isDeleted: integer("is_deleted").default(0).notNull() // so I will just use a binary notation, but this should come as a boolean.
+});

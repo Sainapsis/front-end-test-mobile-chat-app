@@ -1,1 +1,2 @@
-export * from './FetchDataPaginated'
+export * from './FetchDataPaginated';
+export * from './MessagesStore';

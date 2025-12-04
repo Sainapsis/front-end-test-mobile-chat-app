@@ -1,10 +1,8 @@
 // Libs
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { 
   View, 
-  StyleSheet, 
-  FlatList, 
-  TextInput, 
+  StyleSheet,
   Pressable, 
   KeyboardAvoidingView, 
   Platform
@@ -13,27 +11,29 @@ import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 // Context and Hooks
-import { useMessages } from '@/hooks/server/chat/useMessages';
 import { useUserStore } from '@/hooks/UI/user/useUserStore';
 import { useChats } from '@/hooks/server/chat/useChats';
+import { MessageActions, useMessagesStore } from '@/components/Messages/store/useMessagesStore';
 
 // Components
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { MessageBubble } from '@/components/MessageBubble';
 import { Avatar } from '@/components/Avatar';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import MessageList from '@/components/Messages/MessageList';
+import ChatInput from '@/components/Chat/ChatInput';
 
 // This should either be composed or hierarchized in order to be smaller and more readable.
 export default function ChatRoomScreen() {
   const { chatId } = useLocalSearchParams<{ chatId: string }>();
-  const [messageText, setMessageText] = useState('');
-  const flatListRef = useRef<FlatList>(null);
   const router = useRouter();
   
   // Communication with the server layer.
-  const { messages, fetchNextPage, sendNewMessage } = useMessages(chatId);
   const { chats } = useChats();
+
+  useEffect(() => {
+    useMessagesStore.getState().setChatId(chatId);
+  }, [chatId]);
 
   // Communication with the store for UI needs.
   const currentUser = useUserStore((state) => state.currentUser);
@@ -50,14 +50,6 @@ export default function ChatRoomScreen() {
     ? chatParticipants[0]?.name 
     : `${chatParticipants[0]?.name || 'Unknown'} & ${chatParticipants.length - 1} other${chatParticipants.length > 1 ? 's' : ''}`;
 
-  const handleSendMessage = () => {
-    const messageTrimmed = messageText.trim()
-    if (messageTrimmed && currentUser && chat) {
-      sendNewMessage(messageTrimmed)
-      setMessageText('');
-    }
-  };
-
   if (!chat || !currentUser) {
     return (
       <ThemedView style={styles.centerContainer}>
@@ -72,66 +64,31 @@ export default function ChatRoomScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
     >
-      <StatusBar style="auto" />
-      <Stack.Screen 
-        options={{
-          headerTitle: () => (
-            <View style={styles.headerContainer}>
-              <Avatar 
-                user={chatParticipants[0]} 
-                size={32} 
-                showStatus={false}
-              />
-              <ThemedText type="defaultSemiBold" numberOfLines={1}>
-                {chatName}
-              </ThemedText>
-            </View>
-          ),
-          headerLeft: () => (
-            <Pressable onPress={() => router.back()}>
-              <IconSymbol name="chevron.left" size={24} color="#007AFF" />
-            </Pressable>
-          ),
-        }} 
-      />
-
-      <FlatList
-        ref={flatListRef}
-        data={messages}
-        extraData={messages}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <MessageBubble
-            message={item}
-            isCurrentUser={item.senderId === currentUser.id}
-          />
-        )}
-        onEndReached={() => fetchNextPage()}
-        inverted={messages.length !== 0}
-        contentContainerStyle={styles.messagesContainer}
-        ListEmptyComponent={() => (
-          <ThemedView style={styles.emptyContainer}>
-            <ThemedText>No messages yet. Say hello!</ThemedText>
-          </ThemedView>
-        )}
-      />
-
-      <ThemedView style={styles.inputContainer}>
-        <TextInput
-          style={styles.input}
-          value={messageText}
-          onChangeText={setMessageText}
-          placeholder="Type a message..."
-          multiline
+        <StatusBar style="auto" />
+        <Stack.Screen 
+          options={{
+            headerTitle: () => (
+              <View style={styles.headerContainer}>
+                <Avatar 
+                  user={chatParticipants[0]} 
+                  size={32} 
+                  showStatus={false}
+                />
+                <ThemedText type="defaultSemiBold" numberOfLines={1}>
+                  {chatName}
+                </ThemedText>
+              </View>
+            ),
+            headerLeft: () => (
+              <Pressable onPress={() => router.back()}>
+                <IconSymbol name="chevron.left" size={24} color="#007AFF" />
+              </Pressable>
+            ),
+          }} 
         />
-        <Pressable
-          style={[styles.sendButton, !messageText.trim() && styles.disabledButton]}
-          onPress={handleSendMessage}
-          disabled={!messageText.trim()}
-        >
-          <IconSymbol name="arrow.up.circle.fill" size={32} color="#007AFF" />
-        </Pressable>
-      </ThemedView>
+
+        <MessageList />
+        <ChatInput />
     </KeyboardAvoidingView>
   );
 }
@@ -149,16 +106,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-  },
-  messagesContainer: {
-    padding: 10,
-    flexGrow: 1,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
   },
   inputContainer: {
     flexDirection: 'row',

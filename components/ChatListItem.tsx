@@ -7,16 +7,13 @@ import { View, StyleSheet, Pressable } from 'react-native';
 import { Avatar } from './Avatar';
 import { ThemedText } from './ThemedText';
 
-// Hooks
-import { User } from '@/hooks/useUser';
-
 // Interfaces
-import { IChat } from '@/interfaces';
+import { IChat, IUser } from '@/interfaces';
 
 interface ChatListItemProps {
   chat: IChat;
   currentUserId: string;
-  users: User[];
+  users: IUser[];
 }
 
 export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) {
@@ -26,7 +23,7 @@ export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) 
     return chat.participants
       .filter(id => id !== currentUserId)
       .map(id => users.find(user => user.id === id))
-      .filter(Boolean) as User[];
+      .filter(Boolean) as IUser[];
   }, [chat.participants, currentUserId, users]);
 
   const chatName = useMemo(() => {
@@ -60,6 +57,7 @@ export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) 
   }, [chat.lastMessage]);
 
   const isCurrentUserLastSender = chat.lastMessage?.senderId === currentUserId;
+  const lastMessageIsDeleted = chat.lastMessage?.isDeleted === 1;
 
   return (
     <Pressable style={styles.container} onPress={handlePress}>
@@ -85,7 +83,7 @@ export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) 
                 isCurrentUserLastSender && styles.currentUserMessage
               ]}
             >
-              {isCurrentUserLastSender && 'You: '}{chat.lastMessage.text}
+              {isCurrentUserLastSender && 'You: '}{lastMessageIsDeleted ? "Message deleted" : chat.lastMessage.text}
             </ThemedText>
           )}
         </View>

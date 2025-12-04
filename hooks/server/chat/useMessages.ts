@@ -1,4 +1,5 @@
 // Libs
+import { useCallback } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 
 // Context and hooks
@@ -14,8 +15,8 @@ export function useMessages(chatId: string, pageSize = 50) {
   const queryClient = useQueryClient();
 
   const currentUser = useUserStore((state) => state.currentUser);
-  const { getChatMessages, sendMessage } = useChatsDb(currentUser?.id || null);
-  const { refetch: refreshUserChats } = useChats();
+  const { getChatMessages, sendMessage, deleteMessageDb, editMessageDb } = useChatsDb(currentUser?.id || null);
+  const { refetch: refreshUserChats, getChatById } = useChats();
 
   const query = useInfiniteQuery<FetchDataPaginated<IMessage>, Error>({
     queryKey: ["messages", chatId],
@@ -27,6 +28,13 @@ export function useMessages(chatId: string, pageSize = 50) {
   });
 
   const messages = query.data?.pages.flatMap((p) => p.data.messages) ?? [];
+
+  const isLastMessageInChat = useCallback((message: IMessage): boolean => {
+    const messageId = message.id;
+    const chat = getChatById(chatId);
+    const lastMessageId = chat?.lastMessage?.id;
+    return lastMessageId === messageId;
+  }, [chatId]);
 
   const sendNewMessage = async (text: string) => {
     if (!currentUser?.id) {
@@ -42,6 +50,8 @@ export function useMessages(chatId: string, pageSize = 50) {
       senderId: currentUser.id,
       timestamp,
       chatId,
+      isEdited: 0,
+      isDeleted: 0
     };
 
     // Optimistically update the cache
@@ -110,9 +120,31 @@ export function useMessages(chatId: string, pageSize = 50) {
     }
   }
 
+  const deleteMessage = async (message: IMessage): Promise<boolean> => {
+    const messageDeletedCorrectly = await deleteMessageDb(message);
+
+    // Refresh the chats so the UI has the last update.
+    query.refetch();
+    if (messageDeletedCorrectly && isLastMessageInChat(message)) refreshUserChats();
+
+    return messageDeletedCorrectly;
+  }
+
+  const editMessage = async (message: IMessage, newText: string): Promise<boolean> => {
+    const messageEditedCorrectly = await editMessageDb(message, newText);
+
+    // Refresh the chats so the UI has the last update.
+    query.refetch();
+    if (messageEditedCorrectly && isLastMessageInChat(message)) refreshUserChats();
+
+    return messageEditedCorrectly;
+  }
+
   return {
     ...query,
     messages,
     sendNewMessage,
+    deleteMessage,
+    editMessage
   };
 }
