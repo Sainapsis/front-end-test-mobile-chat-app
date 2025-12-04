@@ -1,5 +1,5 @@
 // Libs
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   View, 
   StyleSheet, 
@@ -13,7 +13,9 @@ import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 // Context and Hooks
-import { useAppContext } from '@/hooks/AppContext';
+import { useMessages } from '@/hooks/server/chat/useMessages';
+import { useUserStore } from '@/hooks/UI/user/useUserStore';
+import { useChats } from '@/hooks/server/chat/useChats';
 
 // Components
 import { ThemedText } from '@/components/ThemedText';
@@ -21,18 +23,22 @@ import { ThemedView } from '@/components/ThemedView';
 import { MessageBubble } from '@/components/MessageBubble';
 import { Avatar } from '@/components/Avatar';
 import { IconSymbol } from '@/components/ui/IconSymbol';
-import { useMessages } from '@/context/server/hooks/useMessages';
 
 // This should either be composed or hierarchized in order to be smaller and more readable.
 export default function ChatRoomScreen() {
   const { chatId } = useLocalSearchParams<{ chatId: string }>();
-  const { currentUser, users, chats, sendMessage } = useAppContext();
   const [messageText, setMessageText] = useState('');
   const flatListRef = useRef<FlatList>(null);
   const router = useRouter();
+  
+  // Communication with the server layer.
+  const { messages, fetchNextPage, sendNewMessage } = useMessages(chatId);
+  const { chats } = useChats();
 
-  const { messages, fetchNextPage } = useMessages(chatId); // Communication with the server layer.
-
+  // Communication with the store for UI needs.
+  const currentUser = useUserStore((state) => state.currentUser);
+  const users = useUserStore((state) => state.users);
+  
   const chat = chats.find(c => c.id === chatId);
   
   const chatParticipants = chat?.participants
@@ -45,8 +51,9 @@ export default function ChatRoomScreen() {
     : `${chatParticipants[0]?.name || 'Unknown'} & ${chatParticipants.length - 1} other${chatParticipants.length > 1 ? 's' : ''}`;
 
   const handleSendMessage = () => {
-    if (messageText.trim() && currentUser && chat) {
-      sendMessage(chat.id, messageText.trim(), currentUser.id);
+    const messageTrimmed = messageText.trim()
+    if (messageTrimmed && currentUser && chat) {
+      sendNewMessage(messageTrimmed)
       setMessageText('');
     }
   };
@@ -88,10 +95,10 @@ export default function ChatRoomScreen() {
         }} 
       />
 
-      {/** This must be moved to a component */}
       <FlatList
         ref={flatListRef}
         data={messages}
+        extraData={messages}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <MessageBubble

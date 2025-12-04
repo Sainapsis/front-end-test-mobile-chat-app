@@ -1,21 +1,16 @@
 // Libs
 import React, { createContext, useContext, ReactNode } from "react";
 
-// Hooks
-import { useUser, User } from "./useUser";
-import { useChats, Chat } from "./useChats";
+// Context and Hooks
 import { useDatabase } from "./useDatabase";
+import { useUsers } from "./server/user/useUsers";
 import { AppQueryProvider } from "@/context/server/AppQueryProvider";
 
+// Interfaces
+import { IUser } from "@/interfaces";
+
 type AppContextType = {
-  users: User[];
-  currentUser: User | null;
-  isLoggedIn: boolean;
-  login: (userId: string) => Promise<boolean>;
-  logout: () => void;
-  chats: Chat[];
-  createChat: (participantIds: string[]) => Promise<Chat | null>;
-  sendMessage: (chatId: string, text: string, senderId: string) => Promise<boolean>;
+  users: IUser[];
   loading: boolean;
   dbInitialized: boolean;
 };
@@ -24,14 +19,11 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 
 function AppContent({ children }: { children: ReactNode }) {
   const { isInitialized } = useDatabase();
-  const userContext = useUser();
-  const chatContext = useChats(userContext.currentUser?.id || null);
-  
-  const loading = !isInitialized || userContext.loading || chatContext.loading;
+  const { users } = useUsers();
+  const loading = !isInitialized
 
   const value = {
-    ...userContext,
-    ...chatContext,
+    users,
     loading,
     dbInitialized: isInitialized,
   };

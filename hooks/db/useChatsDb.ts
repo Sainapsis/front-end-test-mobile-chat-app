@@ -1,126 +1,65 @@
 // Libs
 import { useState, useEffect, useCallback } from 'react';
-import { eq, and, desc, sql } from 'drizzle-orm';
-
-// Context and hooks
-import { FetchPage } from '@/context/server/hooks/useMessagesPaginated';
+import { eq, and, desc } from 'drizzle-orm';
 
 // Interfaces and types
-import { IMessage } from '@/interfaces';
+import { IChat, IMessage } from '@/interfaces';
+import { FetchDataPaginated } from '@/types';
 
 // Database
 import { db } from '../../database/db';
 import { chats, chatParticipants, messages } from '../../database/schema';
 
-// Should be in another file
-export interface Message {
-  id: string;
-  senderId: string;
-  text: string;
-  timestamp: number;
-}
+export const useChatsDb = (currentUserId: string | null) => {
+  const checkParticipantsInChat = async (participantIds: string[]) => {
+    const chatsInCommon: string[] = [];
 
-// Should be in another file
-export interface Chat {
-  id: string;
-  participants: string[];
-  messages: Message[];
-  lastMessage?: Message;
-}
+    // Get candidate chat IDs where the first participant is present
+    const candidateRows = await db
+      .select()
+      .from(chatParticipants)
+      .where(eq(chatParticipants.userId, participantIds[0]));
 
-// Is redundant with useChats.ts, can be simplified in one single hook
-export function useChatsDb(currentUserId: string | null) {
-  const [userChats, setUserChats] = useState<Chat[]>([]);
-  const [loading, setLoading] = useState(true);
+    const candidateChatIds = candidateRows.map(r => r.chatId);
 
-  // Load chats for the current user
-  useEffect(() => {
-    const loadChats = async () => {
-      if (!currentUserId) {
-        setUserChats([]);
-        setLoading(false);
-        return;
-      }
-      
-      try {
-        // Get chat IDs where the user is a participant
-        const participantRows = await db
+    // For each candidate chat, verify that all participants are present
+    for (const chatId of candidateChatIds) {
+      let hasAll = true;
+      for (const pid of participantIds.slice(1)) {
+        const rows = await db
           .select()
           .from(chatParticipants)
-          .where(eq(chatParticipants.userId, currentUserId));
-          
-        const chatIds = participantRows.map(row => row.chatId);
-        
-        if (chatIds.length === 0) {
-          setUserChats([]);
-          setLoading(false);
-          return;
-        }
-        
-        // Build the complete chat objects
-        const loadedChats: Chat[] = [];
-        
-        for (const chatId of chatIds) {
-          // Get the chat
-          const chatData = await db
-            .select()
-            .from(chats)
-            .where(eq(chats.id, chatId));
-            
-          if (chatData.length === 0) continue;
-          
-          // Get participants
-          const participantsData = await db
-            .select()
-            .from(chatParticipants)
-            .where(eq(chatParticipants.chatId, chatId));
-            
-          const participantIds = participantsData.map(p => p.userId);
-          
-          // Get messages
-          const messagesData = await db
-            .select()
-            .from(messages)
-            .where(eq(messages.chatId, chatId))
-            .orderBy(messages.timestamp);
-            
-          const chatMessages = messagesData.map(m => ({
-            id: m.id,
-            senderId: m.senderId,
-            text: m.text,
-            timestamp: m.timestamp,
-          }));
-          
-          // Determine last message
-          const lastMessage = chatMessages.length > 0 
-            ? chatMessages[chatMessages.length - 1] 
-            : undefined;
-          
-          loadedChats.push({
-            id: chatId,
-            participants: participantIds,
-            messages: chatMessages,
-            lastMessage,
-          });
-        }
-        
-        setUserChats(loadedChats);
-      } catch (error) {
-        console.error('Error loading chats:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    loadChats();
-  }, [currentUserId]);
+          .where(
+            and(
+              eq(chatParticipants.chatId, chatId),
+              eq(chatParticipants.userId, pid)
+            )
+          );
 
-  const createChat = useCallback(async (participantIds: string[]) => {
+        if (rows.length === 0) {
+          hasAll = false;
+          break;
+        }
+      }
+
+      if (hasAll) chatsInCommon.push(chatId);
+    }
+
+    // If a chat already exists for these participants, return it (avoid creating duplicate)
+    if (chatsInCommon.length > 0) return chatsInCommon[0];
+    else return null;
+  }
+
+  const createChatDb = useCallback(async (participantIds: string[]) => {
     if (!currentUserId || !participantIds.includes(currentUserId)) {
       return null;
     }
     
+    
     try {
+      const chatIdWithParticipants = await checkParticipantsInChat(participantIds);
+      if (chatIdWithParticipants !== null) return { id: chatIdWithParticipants };
+
       const chatId = `chat${Date.now()}`;
       
       // Insert new chat
@@ -136,66 +75,40 @@ export function useChatsDb(currentUserId: string | null) {
           userId: userId,
         });
       }
-      
-      const newChat: Chat = {
-        id: chatId,
-        participants: participantIds,
-        messages: [],
-      };
-      
-      setUserChats(prevChats => [...prevChats, newChat]);
-      return newChat;
+
+      return { id: chatId };
     } catch (error) {
       console.error('Error creating chat:', error);
       return null;
     }
   }, [currentUserId]);
 
-  const sendMessage = useCallback(async (chatId: string, text: string, senderId: string) => {
-    if (!text.trim()) return false;
+  const sendMessage = useCallback(async (chatId: string, text: string, senderId: string): Promise<IMessage | null> => {
+    if (!text.trim()) return null;
     
     try {
       const messageId = `msg${Date.now()}`;
       const timestamp = Date.now();
       
-      // Insert new message
-      await db.insert(messages).values({
-        id: messageId,
-        chatId: chatId,
-        senderId: senderId,
-        text: text,
-        timestamp: timestamp,
-      });
-      
-      const newMessage: Message = {
+      const newMessage: IMessage = {
         id: messageId,
         senderId,
+        chatId,
         text,
         timestamp,
       };
-      
-      // Update state
-      setUserChats(prevChats => {
-        return prevChats.map(chat => {
-          if (chat.id === chatId) {
-            return {
-              ...chat,
-              messages: [...chat.messages, newMessage],
-              lastMessage: newMessage,
-            };
-          }
-          return chat;
-        });
-      });
-      
-      return true;
+
+      // Insert new message
+      await db.insert(messages).values(newMessage);
+
+      return newMessage;
     } catch (error) {
       console.error('Error sending message:', error);
-      return false;
+      return null;
     }
   }, []);
 
-  const getChatMessages = useCallback(async ({ chatId, page, pageSize }: { chatId: string, page: number, pageSize: number }): Promise<FetchPage> => {
+  const getChatMessages = useCallback(async ({ chatId, page, pageSize }: { chatId: string, page: number, pageSize: number }): Promise<FetchDataPaginated<IMessage>> => {
       const messagesData = await db
         .select()
         .from(messages)
@@ -206,19 +119,85 @@ export function useChatsDb(currentUserId: string | null) {
 
       const messagesListed: IMessage[] = messagesData.map(m => ({
         id: m.id,
+        chatId,
         senderId: m.senderId,
         text: m.text,
         timestamp: m.timestamp,
       }))
 
-      return { messages: messagesListed, nextCursor: page + 1 };
+      return { data: { messages: messagesListed }, nextCursor: page + 1 };
   }, [])
   
+  const getUserChats = useCallback(async ({ userId, page, pageSize }: { userId: string, page: number, pageSize: number }): Promise<FetchDataPaginated<IChat>> => {
+    // Get chat IDs where the user is a participant
+    const participantRows = await db
+      .select()
+      .from(chatParticipants)
+      .where(eq(chatParticipants.userId, userId))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize)
+
+    const chatIds = participantRows.map(row => row.chatId);
+
+    if (chatIds.length === 0) {
+      // Should update loading
+      return { data: { chats: [] }, nextCursor: page };
+    }
+
+    // Build the complete chat objects
+    const loadedChats: IChat[] = [];
+
+    for (const chatId of chatIds) {
+      // Get the chat
+      const chatData = await db
+        .select()
+        .from(chats)
+        .where(eq(chats.id, chatId));
+
+      if (chatData.length === 0) continue;
+
+      // Get participants
+      const participantsData = await db
+        .select()
+        .from(chatParticipants)
+        .where(eq(chatParticipants.chatId, chatId));
+
+      const participantIds = participantsData.map(p => p.userId);
+
+      // Get messages
+      const messagesData = await db
+        .select()
+        .from(messages)
+        .where(eq(messages.chatId, chatId))
+        .orderBy(messages.timestamp);
+
+      const chatMessages: IMessage[] = messagesData.map(m => ({
+        id: m.id,
+        senderId: m.senderId,
+        text: m.text,
+        timestamp: m.timestamp,
+        chatId
+      }));
+
+      // Determine last message
+      const lastMessage = chatMessages.length > 0
+        ? chatMessages[chatMessages.length - 1]
+        : undefined;
+
+      loadedChats.push({
+        id: chatId,
+        participants: participantIds,
+        lastMessage,
+      });
+    }
+
+    return { data: { chats: loadedChats }, nextCursor: page + 1 }
+  }, [])
+
   return {
-    chats: userChats,
-    createChat,
+    createChatDb,
     sendMessage,
     getChatMessages,
-    loading,
+    getUserChats,
   };
-} 
+}

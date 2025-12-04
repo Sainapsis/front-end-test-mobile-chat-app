@@ -1,13 +1,20 @@
+// Libs
 import React, { useMemo } from 'react';
+import { useNavigation } from 'expo-router';
 import { View, StyleSheet, Pressable } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { Chat } from '@/hooks/useChats';
+
+// Components
 import { Avatar } from './Avatar';
 import { ThemedText } from './ThemedText';
+
+// Hooks
 import { User } from '@/hooks/useUser';
 
+// Interfaces
+import { IChat } from '@/interfaces';
+
 interface ChatListItemProps {
-  chat: Chat;
+  chat: IChat;
   currentUserId: string;
   users: User[];
 }
@@ -32,9 +39,7 @@ export function ChatListItem({ chat, currentUserId, users }: ChatListItemProps) 
     }
   }, [otherParticipants]);
 
-  const handlePress = () => {
-    navigation.navigate('ChatRoom' as never, { chatId: chat.id } as never);
-  };
+  const handlePress = () => navigation.navigate('ChatRoom' as never, { chatId: chat.id } as never);
 
   const timeString = useMemo(() => {
     if (!chat.lastMessage) return '';

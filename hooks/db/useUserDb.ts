@@ -1,18 +1,20 @@
+// Libs
+import { eq } from 'drizzle-orm';
 import { useState, useEffect, useCallback } from 'react';
+
+// Databse
 import { db } from '../../database/db';
 import { users } from '../../database/schema';
-import { eq } from 'drizzle-orm';
 
-export interface User {
-  id: string;
-  name: string;
-  avatar: string;
-  status: 'online' | 'offline' | 'away';
-}
+// Interfaces and types
+import { IUser } from '@/interfaces';
+
+// Hooks
+import { useUserStore } from '../UI/user/useUserStore';
 
 export function useUserDb() {
-  const [allUsers, setAllUsers] = useState<User[]>([]);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [allUsers, setAllUsers] = useState<IUser[]>([]);
+  const [currentUser, setCurrentUser] = useState<IUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Load all users from the database
@@ -21,9 +23,11 @@ export function useUserDb() {
       try {
         const usersData = await db.select().from(users);
         setAllUsers(usersData);
+        useUserStore.getState().setUsers(usersData);
       } catch (error) {
         console.error('Error loading users:', error);
       } finally {
+        useUserStore.getState().setLoading(false);
         setLoading(false);
       }
     };
@@ -37,12 +41,12 @@ export function useUserDb() {
       
       if (user && user.length > 0) {
         setCurrentUser(user[0]);
-        return true;
+        return user[0];
       }
-      return false;
+      return null;
     } catch (error) {
       console.error('Error during login:', error);
-      return false;
+      return null;
     }
   }, []);
 
@@ -50,12 +54,17 @@ export function useUserDb() {
     setCurrentUser(null);
   }, []);
 
+  // return a Promise that resolves to the current user (not the timer id)
+  const getCurrentUser = useCallback(async (): Promise<IUser | null> => {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    return currentUser ?? null;
+  }, [currentUser]);
+
   return {
     users: allUsers,
-    currentUser,
     login,
     logout,
-    isLoggedIn: !!currentUser,
+    getCurrentUser,
     loading,
   };
 } 

@@ -1,6 +1,13 @@
+// Libs
 import React, { useState } from 'react';
+import { useNavigation } from 'expo-router';
 import { FlatList, StyleSheet, Pressable, Modal } from 'react-native';
-import { useAppContext } from '@/hooks/AppContext';
+
+// Context and Hooks
+import { useUserStore } from '@/hooks/UI/user/useUserStore';
+import { useChats } from '@/hooks/server/chat/useChats';
+
+// Components
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { ChatListItem } from '@/components/ChatListItem';
@@ -8,9 +15,16 @@ import { UserListItem } from '@/components/UserListItem';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 
 export default function ChatsScreen() {
-  const { currentUser, users, chats, createChat } = useAppContext();
+  const navigator = useNavigation();
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
+
+  // Communication with server layer.
+  const { chats, createChat } = useChats();
+
+  // Communication with UI store.
+  const currentUser = useUserStore((state) => state.currentUser);
+  const users = useUserStore((state) => state.users)
 
   const toggleUserSelection = (userId: string) => {
     if (selectedUsers.includes(userId)) {
@@ -20,10 +34,11 @@ export default function ChatsScreen() {
     }
   };
 
-  const handleCreateChat = () => {
+  const handleCreateChat = async () => {
     if (currentUser && selectedUsers.length > 0) {
       const participants = [currentUser.id, ...selectedUsers];
-      createChat(participants);
+      const chatCreated = await createChat(participants);
+      navigator.navigate('ChatRoom' as never, { chatId: chatCreated.id } as never);
       setModalVisible(false);
       setSelectedUsers([]);
     }
