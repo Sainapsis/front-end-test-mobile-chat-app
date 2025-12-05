@@ -9,11 +9,11 @@ import {ThemedView} from '@/components/ThemedView';
 import {IconSymbol} from '@/components/ui/IconSymbol';
 
 // Context and hooks
-import {useUsers} from '@/hooks/server/user/useUsers';
-import {useUserStore} from '@/hooks/UI/user/useUserStore';
+import {useUsersServer} from '@/features/users/hooks/useUsersServer';
+import {useUserStore} from '@/features/users/hooks/useUserStore';
 
 export default function ProfileScreen() {
-  const {onLogout} = useUsers(); // Communication with server layer.
+  const {onLogout} = useUsersServer(); // Communication with server layer.
   const currentUser = useUserStore((state) => state.currentUser); // Communication with UI store.
 
   if (!currentUser) {

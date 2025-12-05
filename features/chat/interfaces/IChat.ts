@@ -1,4 +1,4 @@
-import {IMessage} from './IMessage';
+import {IMessage} from '@/features/messages/interfaces/IMessage';
 
 export interface IChat {
   id: string;

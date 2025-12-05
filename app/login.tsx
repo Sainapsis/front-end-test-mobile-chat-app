@@ -5,15 +5,15 @@ import {useRouter} from 'expo-router';
 import {StatusBar} from 'expo-status-bar';
 
 // Hooks
-import {useUsers} from '@/hooks/server/user/useUsers';
+import {useUsersServer} from '@/features/users/hooks/useUsersServer';
 
 // Components
 import {ThemedText} from '@/components/ThemedText';
 import {ThemedView} from '@/components/ThemedView';
-import {UserListItem} from '@/components/UserListItem';
+import {UserListItem} from '@/features/users/components/UserListItem';
 
 export default function LoginScreen() {
-  const {onLogin, users} = useUsers();
+  const {onLogin, users} = useUsersServer();
   const router = useRouter();
 
   const handleUserSelect = async (userId: string) => {

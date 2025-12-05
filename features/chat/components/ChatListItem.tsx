@@ -4,11 +4,12 @@ import {useNavigation} from 'expo-router';
 import {View, StyleSheet, Pressable} from 'react-native';
 
 // Components
-import {Avatar} from './Avatar';
-import {ThemedText} from './ThemedText';
+import {Avatar} from '../../../components/Avatar';
+import {ThemedText} from '../../../components/ThemedText';
 
 // Interfaces
-import {IChat, IUser} from '@/interfaces';
+import {IChat} from '@/features/chat/interfaces/IChat';
+import {IUser} from '@/features/users/interfaces/IUser';
 
 interface ChatListItemProps {
   chat: IChat;
@@ -17,7 +18,7 @@ interface ChatListItemProps {
 }
 
 export function ChatListItem({chat, currentUserId, users}: ChatListItemProps) {
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
 
   const otherParticipants = useMemo(() => {
     return chat.participants
@@ -36,7 +37,7 @@ export function ChatListItem({chat, currentUserId, users}: ChatListItemProps) {
     }
   }, [otherParticipants]);
 
-  const handlePress = () => navigation.navigate('ChatRoom' as never, {chatId: chat.id} as never);
+  const handlePress = () => navigation.navigate('ChatRoom', {chatId: chat.id});
 
   const timeString = useMemo(() => {
     if (!chat.lastMessage) return '';

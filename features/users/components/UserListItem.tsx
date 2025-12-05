@@ -1,8 +1,13 @@
+// Libs
 import React from 'react';
 import {View, StyleSheet, Pressable} from 'react-native';
-import {ThemedText} from './ThemedText';
-import {Avatar} from './Avatar';
-import {IUser} from '@/interfaces';
+
+// Components
+import {ThemedText} from '../../../components/ThemedText';
+import {Avatar} from '../../../components/Avatar';
+
+// Interfaces
+import {IUser} from '../interfaces/IUser';
 
 interface UserListItemProps {
   user: IUser;

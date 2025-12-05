@@ -1,25 +1,28 @@
 // Libs
-import React from 'react';
+import React, {memo} from 'react';
 import {View, StyleSheet, Pressable} from 'react-native';
 
 // Components
-import {ThemedText} from '../ThemedText';
-import MessageBubbleActions from './MessageBubbleActions';
+import {ThemedText} from '@/components/ThemedText';
 
 // Hooks
 import {useColorScheme} from '@/hooks/useColorScheme';
-import {useMessagesStore} from './store/useMessagesStore';
-import {useUserStore} from '@/hooks/UI/user/useUserStore';
+import {useMessagesStore} from '../hooks/useMessagesStore';
+import {useUserStore} from '@/features/users/hooks/useUserStore';
 
 // Interfaces
-import {IMessage} from '@/interfaces';
+import {IMessage} from '../interfaces/IMessage';
+import MessageBubbleActions from './MessageBubbleActions';
 
 interface MessageBubbleProps {
   message: IMessage;
   isPreview?: boolean;
 }
 
-export function MessageBubble({message, isPreview = false}: MessageBubbleProps) {
+const MessageBubble = memo(function MessageBubble({
+  message,
+  isPreview = false,
+}: MessageBubbleProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -70,7 +73,9 @@ export function MessageBubble({message, isPreview = false}: MessageBubbleProps) 
       </Pressable>
     </View>
   );
-}
+});
+
+export default MessageBubble;
 
 const styles = StyleSheet.create({
   container: {

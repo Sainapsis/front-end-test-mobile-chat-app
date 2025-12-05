@@ -2,21 +2,21 @@
 import {Button, Modal, StyleSheet, View} from 'react-native';
 
 // Components
-import {ThemedText} from '../ThemedText';
-import {MessageBubble} from './MessageBubble';
+import MessageBubble from './MessageBubble';
+import {ThemedText} from '@/components/ThemedText';
 
 // Hooks
-import {useMessagesStore} from './store/useMessagesStore';
-import {useMessages} from '@/hooks/server/chat/useMessages';
+import {useMessagesStore} from '../hooks/useMessagesStore';
+import {useMessagesServer} from '../hooks/useMessagesServer';
 
 // Enums
-import {MessageActions} from '@/enums';
+import {MessageActions} from '@/features/messages/enums';
 
 export default function DeleteMessageModal() {
   const selectedMessage = useMessagesStore((state) => state.selectedMessage);
   const messageActionSelected = useMessagesStore((state) => state.actionSelected);
   const chatId = useMessagesStore((state) => state.chatId);
-  const {deleteMessage} = useMessages(chatId);
+  const {deleteMessage} = useMessagesServer(chatId);
 
   const visible = messageActionSelected === MessageActions.DELETE;
   if (!visible) return null;

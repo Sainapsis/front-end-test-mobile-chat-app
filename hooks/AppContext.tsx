@@ -3,11 +3,11 @@ import React, {createContext, useContext, ReactNode} from 'react';
 
 // Context and Hooks
 import {useDatabase} from './useDatabase';
-import {useUsers} from './server/user/useUsers';
-import {AppQueryProvider} from '@/context/server/AppQueryProvider';
+import {useUsersServer} from '../features/users/hooks/useUsersServer';
+import {AppQueryProvider} from '@/hooks/AppQueryProvider';
 
 // Interfaces
-import {IUser} from '@/interfaces';
+import {IUser} from '@/features/users/interfaces/IUser';
 
 type AppContextType = {
   users: IUser[];
@@ -19,7 +19,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 
 function AppContent({children}: {children: ReactNode}) {
   const {isInitialized} = useDatabase();
-  const {users} = useUsers();
+  const {users} = useUsersServer();
   const loading = !isInitialized;
 
   const value = {

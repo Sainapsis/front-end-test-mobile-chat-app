@@ -5,17 +5,17 @@ import {useLocalSearchParams, Stack, useRouter} from 'expo-router';
 import {StatusBar} from 'expo-status-bar';
 
 // Context and Hooks
-import {useUserStore} from '@/hooks/UI/user/useUserStore';
-import {useChats} from '@/hooks/server/chat/useChats';
-import {useMessagesStore} from '@/components/Messages/store/useMessagesStore';
+import {useUserStore} from '@/features/users/hooks/useUserStore';
+import {useChats} from '@/features/chat/hooks/useChats';
+import {useMessagesStore} from '@/features/messages/hooks/useMessagesStore';
 
 // Components
 import {ThemedText} from '@/components/ThemedText';
 import {ThemedView} from '@/components/ThemedView';
 import {Avatar} from '@/components/Avatar';
 import {IconSymbol} from '@/components/ui/IconSymbol';
-import MessageList from '@/components/Messages/MessageList';
-import ChatInput from '@/components/Chat/ChatInput';
+import MessageList from '@/features/messages/components/MessageList';
+import ChatInput from '@/features/chat/components/ChatInput';
 
 // This should either be composed or hierarchized in order to be smaller and more readable.
 export default function ChatRoomScreen() {
@@ -37,8 +37,8 @@ export default function ChatRoomScreen() {
 
   const chatParticipants =
     chat?.participants
-      .filter((id) => id !== currentUser?.id)
-      .map((id) => users.find((user) => user.id === id))
+      .filter((id: string) => id !== currentUser?.id)
+      .map((id: string) => users.find((user) => user.id === id))
       .filter(Boolean) || [];
 
   const chatName =

@@ -1,18 +1,19 @@
 // Libs
+import {memo} from 'react';
 import {Button, View} from 'react-native';
 
 // Hooks
-import {useMessagesStore} from './store/useMessagesStore';
-import {useUserStore} from '@/hooks/UI/user/useUserStore';
+import {useMessagesStore} from '../hooks/useMessagesStore';
+import {useUserStore} from '@/features/users/hooks/useUserStore';
 
 // Interfaces
-import {IMessage} from '@/interfaces';
+import {IMessage} from '../interfaces/IMessage';
 
 type MessageActionsProps = {
   message: IMessage;
 };
 
-export default function MessageBubbleActions({message}: MessageActionsProps) {
+const MessageBubbleActions = memo(function MessageBubbleActions({message}: MessageActionsProps) {
   const showMessageActions = useMessagesStore((state) => state.showMessageActions);
   const selectedMessage = useMessagesStore((state) => state.selectedMessage);
 
@@ -40,4 +41,6 @@ export default function MessageBubbleActions({message}: MessageActionsProps) {
       />
     </View>
   );
-}
+});
+
+export default MessageBubbleActions;

@@ -3,18 +3,18 @@ import {useEffect, useRef, useState} from 'react';
 import {TextInput, Pressable, StyleSheet} from 'react-native';
 
 // Components
-import {ThemedView} from '../ThemedView';
-import {IconSymbol} from '../ui/IconSymbol';
-import {MessageBubble} from '../Messages/MessageBubble';
+import {ThemedView} from '@/components/ThemedView';
+import {IconSymbol} from '@/components/ui/IconSymbol';
+import MessageBubble from '@/features/messages/components/MessageBubble';
 
 // Context and Hooks
-import {useMessages} from '@/hooks/server/chat/useMessages';
-import {useMessagesStore} from '../Messages/store/useMessagesStore';
-import {useUserStore} from '@/hooks/UI/user/useUserStore';
-import {useChats} from '@/hooks/server/chat/useChats';
+import {useUserStore} from '@/features/users/hooks/useUserStore';
+import {useChats} from '@/features/chat/hooks/useChats';
+import {useMessagesStore} from '@/features/messages/hooks/useMessagesStore';
+import {useMessagesServer} from '@/features/messages/hooks/useMessagesServer';
 
 // Enums
-import {MessageActions} from '@/enums';
+import {MessageActions} from '@/features/messages/enums';
 
 // This should be a composed component
 export default function ChatInput() {
@@ -27,7 +27,7 @@ export default function ChatInput() {
   const currentUser = useUserStore((state) => state.currentUser);
   const chat = chats.find((c) => c.id === chatId);
 
-  const {sendNewMessage, editMessage} = useMessages(chatId);
+  const {sendNewMessage, editMessage} = useMessagesServer(chatId);
 
   const selectedMessage = useMessagesStore((state) => state.selectedMessage);
   const messageActionSelected = useMessagesStore((state) => state.actionSelected);

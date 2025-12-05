@@ -4,11 +4,11 @@ import {useInfiniteQuery} from '@tanstack/react-query';
 
 // Hooks
 import {useChatsDb} from '@/hooks/db';
-import {useUserStore} from '@/hooks/UI/user/useUserStore';
+import {useUserStore} from '@/features/users/hooks/useUserStore';
 
-// Types
+// Interfaces and Types
 import {FetchDataPaginated} from '@/types';
-import {IChat} from '@/interfaces';
+import {IChat} from '../interfaces/IChat';
 
 export function useChats(pageSize = 30) {
   const currentUser = useUserStore((state) => state.currentUser);

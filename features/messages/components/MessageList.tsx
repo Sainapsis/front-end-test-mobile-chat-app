@@ -2,24 +2,24 @@
 import {FlatList, Pressable, StyleSheet} from 'react-native';
 
 // Components
-import {ThemedView} from '../ThemedView';
-import {ThemedText} from '../ThemedText';
-import {MessageBubble} from './MessageBubble';
+import {ThemedText} from '@/components/ThemedText';
+import {ThemedView} from '@/components/ThemedView';
+import MessageBubble from './MessageBubble';
 import DeleteMessageModal from './DeleteMessageModal';
 
 // Hooks
-import {useMessages} from '@/hooks/server/chat/useMessages';
-import {useMessagesStore} from './store/useMessagesStore';
+import {useMessagesStore} from '../hooks/useMessagesStore';
+import {useMessagesServer} from '../hooks/useMessagesServer';
 
 // Enums
-import {MessageActions} from '@/enums';
+import {MessageActions} from '@/features/messages/enums';
 
 export default function MessageList() {
   const chatId = useMessagesStore((state) => state.chatId);
   const messageActionSelected = useMessagesStore((state) => state.actionSelected);
   const isEditingMessage = messageActionSelected === MessageActions.EDIT;
 
-  const {messages, fetchNextPage} = useMessages(chatId);
+  const {messages, fetchNextPage} = useMessagesServer(chatId);
 
   return (
     <Pressable onPress={() => useMessagesStore.getState().closeMessageActions()} style={{flex: 1}}>

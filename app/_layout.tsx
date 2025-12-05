@@ -11,7 +11,7 @@ import 'react-native-reanimated';
 import {useColorScheme} from '@/hooks/useColorScheme';
 import {AppProvider} from '@/hooks/AppContext';
 import {DrizzleStudioDevTool} from '@/database/DrizzleStudio';
-import {useUserStore} from '@/hooks/UI/user/useUserStore';
+import {useUserStore} from '@/features/users/hooks/useUserStore';
 
 SplashScreen.preventAutoHideAsync();
 

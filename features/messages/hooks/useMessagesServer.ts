@@ -3,15 +3,15 @@ import {useCallback} from 'react';
 import {useInfiniteQuery, useQueryClient} from '@tanstack/react-query';
 
 // Context and hooks
-import {useChats} from './useChats';
+import {useChats} from '../../chat/hooks/useChats';
 import {useChatsDb} from '@/hooks/db';
-import {useUserStore} from '@/hooks/UI/user/useUserStore';
+import {useUserStore} from '@/features/users/hooks/useUserStore';
 
 // Interfaces and types
-import {IMessage} from '@/interfaces';
 import {FetchDataPaginated} from '@/types';
+import {IMessage} from '../interfaces/IMessage';
 
-export function useMessages(chatId: string, pageSize = 50) {
+export function useMessagesServer(chatId: string, pageSize = 50) {
   const queryClient = useQueryClient();
 
   const currentUser = useUserStore((state) => state.currentUser);

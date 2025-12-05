@@ -1,5 +1,5 @@
-import {IUser} from '@/interfaces';
 import {create} from 'zustand';
+import {IUser} from '../interfaces/IUser';
 
 type UserStore = {
   users: IUser[];

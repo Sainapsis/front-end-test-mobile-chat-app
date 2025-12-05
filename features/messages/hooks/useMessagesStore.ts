@@ -2,9 +2,9 @@
 import {create} from 'zustand';
 
 // Interfaces, types, enums
-import {IMessage} from '@/interfaces';
 import {MessagesStore} from '@/types';
-import {MessageActions} from '@/enums';
+import {MessageActions} from '@/features/messages/enums';
+import {IMessage} from '../interfaces/IMessage';
 
 export const useMessagesStore = create<MessagesStore>((set) => ({
   chatId: '',

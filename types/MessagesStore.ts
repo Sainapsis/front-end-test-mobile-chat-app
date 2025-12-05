@@ -1,5 +1,5 @@
-import {MessageActions} from '@/enums';
-import {IMessage} from '@/interfaces';
+import {MessageActions} from '@/features/messages/enums';
+import {IMessage} from '@/features/messages/interfaces/IMessage';
 
 export type MessagesStore = {
   chatId: string;

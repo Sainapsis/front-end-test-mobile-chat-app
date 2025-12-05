@@ -4,18 +4,18 @@ import {useNavigation} from 'expo-router';
 import {FlatList, StyleSheet, Pressable, Modal} from 'react-native';
 
 // Context and Hooks
-import {useUserStore} from '@/hooks/UI/user/useUserStore';
-import {useChats} from '@/hooks/server/chat/useChats';
+import {useUserStore} from '@/features/users/hooks/useUserStore';
+import {useChats} from '@/features/chat/hooks/useChats';
 
 // Components
 import {ThemedText} from '@/components/ThemedText';
 import {ThemedView} from '@/components/ThemedView';
-import {ChatListItem} from '@/components/ChatListItem';
-import {UserListItem} from '@/components/UserListItem';
+import {ChatListItem} from '@/features/chat/components/ChatListItem';
+import {UserListItem} from '@/features/users/components/UserListItem';
 import {IconSymbol} from '@/components/ui/IconSymbol';
 
 export default function ChatsScreen() {
-  const navigator = useNavigation();
+  const navigator = useNavigation<any>();
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
 
@@ -38,7 +38,7 @@ export default function ChatsScreen() {
     if (currentUser && selectedUsers.length > 0) {
       const participants = [currentUser.id, ...selectedUsers];
       const chatCreated = await createChat(participants);
-      navigator.navigate('ChatRoom' as never, {chatId: chatCreated.id} as never);
+      navigator.navigate('ChatRoom', {chatId: chatCreated!.id});
       setModalVisible(false);
       setSelectedUsers([]);
     }

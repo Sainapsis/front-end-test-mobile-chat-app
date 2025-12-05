@@ -7,10 +7,10 @@ import {db} from '../../database/db';
 import {users} from '../../database/schema';
 
 // Interfaces and types
-import {IUser} from '@/interfaces';
+import {IUser} from '@/features/users/interfaces/IUser';
 
 // Hooks
-import {useUserStore} from '../UI/user/useUserStore';
+import {useUserStore} from '../../features/users/hooks/useUserStore';
 
 export function useUserDb() {
   const [allUsers, setAllUsers] = useState<IUser[]>([]);
