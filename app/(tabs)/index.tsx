@@ -5,7 +5,7 @@ import {FlatList, StyleSheet, Pressable, Modal} from 'react-native';
 
 // Context and Hooks
 import {useUserStore} from '@/features/users/hooks/useUserStore';
-import {useChats} from '@/features/chat/hooks/useChats';
+import {useChatsServer} from '@/features/chat/hooks/useChatsServer';
 
 // Components
 import {ThemedText} from '@/components/ThemedText';
@@ -20,7 +20,7 @@ export default function ChatsScreen() {
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
 
   // Communication with server layer.
-  const {chats, createChat} = useChats();
+  const {chats, createChat} = useChatsServer();
 
   // Communication with UI store.
   const currentUser = useUserStore((state) => state.currentUser);

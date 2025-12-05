@@ -6,7 +6,7 @@ import {StatusBar} from 'expo-status-bar';
 
 // Context and Hooks
 import {useUserStore} from '@/features/users/hooks/useUserStore';
-import {useChats} from '@/features/chat/hooks/useChats';
+import {useChatsServer} from '@/features/chat/hooks/useChatsServer';
 import {useMessagesStore} from '@/features/messages/hooks/useMessagesStore';
 
 // Components
@@ -23,7 +23,7 @@ export default function ChatRoomScreen() {
   const router = useRouter();
 
   // Communication with the server layer.
-  const {chats} = useChats();
+  const {chats} = useChatsServer();
 
   useEffect(() => {
     useMessagesStore.getState().setChatId(chatId);

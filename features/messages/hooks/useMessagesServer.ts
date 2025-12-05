@@ -3,7 +3,7 @@ import {useCallback} from 'react';
 import {useInfiniteQuery, useQueryClient} from '@tanstack/react-query';
 
 // Context and hooks
-import {useChats} from '../../chat/hooks/useChats';
+import {useChatsServer} from '../../chat/hooks/useChatsServer';
 import {useChatsDb} from '@/hooks/db';
 import {useUserStore} from '@/features/users/hooks/useUserStore';
 
@@ -18,7 +18,7 @@ export function useMessagesServer(chatId: string, pageSize = 50) {
   const {getChatMessages, sendMessage, deleteMessageDb, editMessageDb} = useChatsDb(
     currentUser?.id || null,
   );
-  const {refetch: refreshUserChats, getChatById} = useChats();
+  const {refetch: refreshUserChats, getChatById} = useChatsServer();
 
   const query = useInfiniteQuery<FetchDataPaginated<IMessage>, Error>({
     queryKey: ['messages', chatId],
@@ -28,7 +28,7 @@ export function useMessagesServer(chatId: string, pageSize = 50) {
     placeholderData: (previousData) => previousData,
   });
 
-  const messages = query.data?.pages.flatMap((p) => p.data.messages) ?? [];
+  const messages = query.data?.pages.flatMap((p) => p.data?.messages) ?? [];
 
   const isLastMessageInChat = useCallback(
     (message: IMessage): boolean => {

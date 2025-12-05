@@ -9,7 +9,7 @@ import MessageBubble from '@/features/messages/components/MessageBubble';
 
 // Context and Hooks
 import {useUserStore} from '@/features/users/hooks/useUserStore';
-import {useChats} from '@/features/chat/hooks/useChats';
+import {useChatsServer} from '@/features/chat/hooks/useChatsServer';
 import {useMessagesStore} from '@/features/messages/hooks/useMessagesStore';
 import {useMessagesServer} from '@/features/messages/hooks/useMessagesServer';
 
@@ -21,7 +21,7 @@ export default function ChatInput() {
   const [messageText, setMessageText] = useState('');
   const inputRef = useRef<TextInput>(null);
 
-  const {chats} = useChats();
+  const {chats} = useChatsServer();
 
   const chatId = useMessagesStore((state) => state.chatId);
   const currentUser = useUserStore((state) => state.currentUser);

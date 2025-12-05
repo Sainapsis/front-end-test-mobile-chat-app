@@ -10,7 +10,7 @@ import {useUserStore} from '@/features/users/hooks/useUserStore';
 import {FetchDataPaginated} from '@/types';
 import {IChat} from '../interfaces/IChat';
 
-export function useChats(pageSize = 30) {
+export function useChatsServer(pageSize = 30) {
   const currentUser = useUserStore((state) => state.currentUser);
   const {getUserChats, createChatDb} = useChatsDb(currentUser?.id!);
 
