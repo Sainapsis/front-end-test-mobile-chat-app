@@ -1,7 +1,10 @@
+// Libs
 import React from 'react';
 import {View, StyleSheet} from 'react-native';
-import {ThemedText} from './ThemedText';
-import {IUser} from '@/interfaces';
+
+// Custom
+import {IUser} from '@/features/users/interfaces/IUser';
+import ThemedText from './ThemedText';
 
 interface AvatarProps {
   user?: IUser;

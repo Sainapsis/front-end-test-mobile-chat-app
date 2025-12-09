@@ -2,8 +2,11 @@
 import {useQueryClient} from '@tanstack/react-query';
 
 // Hooks
-import {useUserDb} from '@/hooks/db';
+import {useUserDb} from '@/database/hooks';
 import {useUserStore} from '@/features/users/hooks/useUserStore';
+
+// Interfaces
+import {IUser} from '../interfaces/IUser';
 
 export function useUsersServer() {
   const queryClient = useQueryClient();
@@ -28,10 +31,13 @@ export function useUsersServer() {
     useUserStore.getState().setCurrentUser(null);
   };
 
+  const getUserById = (id: string): IUser | undefined => users.find((user) => user.id === id);
+
   return {
     users,
     onLogin,
     onLogout,
+    getUserById,
     loading,
   };
 }

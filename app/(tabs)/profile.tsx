@@ -4,13 +4,13 @@ import {StyleSheet, Pressable, SafeAreaView} from 'react-native';
 
 // Components
 import {Avatar} from '@/components/Avatar';
-import {ThemedText} from '@/components/ThemedText';
-import {ThemedView} from '@/components/ThemedView';
-import {IconSymbol} from '@/components/ui/IconSymbol';
+import ThemedView from '@/components/ThemedView';
+import {IconSymbol} from '@/components/ui/IconSymbol/IconSymbol';
+import ThemedText from '@/components/ThemedText';
 
 // Context and hooks
-import {useUsersServer} from '@/features/users/hooks/useUsersServer';
 import {useUserStore} from '@/features/users/hooks/useUserStore';
+import {useUsersServer} from '@/features/users/hooks/useUsersServer';
 
 export default function ProfileScreen() {
   const {onLogout} = useUsersServer(); // Communication with server layer.

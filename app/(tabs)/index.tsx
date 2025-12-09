@@ -1,18 +1,20 @@
 // Libs
 import React, {useState} from 'react';
 import {useNavigation} from 'expo-router';
-import {FlatList, StyleSheet, Pressable, Modal} from 'react-native';
+import {FlatList, StyleSheet, Pressable, Modal, Switch} from 'react-native';
 
 // Context and Hooks
+import {useUIStore} from '@/context/UI/hooks/useUIStore';
 import {useUserStore} from '@/features/users/hooks/useUserStore';
 import {useChatsServer} from '@/features/chat/hooks/useChatsServer';
 
 // Components
-import {ThemedText} from '@/components/ThemedText';
-import {ThemedView} from '@/components/ThemedView';
-import {ChatListItem} from '@/features/chat/components/ChatListItem';
-import {UserListItem} from '@/features/users/components/UserListItem';
-import {IconSymbol} from '@/components/ui/IconSymbol';
+import ThemedView from '@/components/ThemedView';
+import ThemedText from '@/components/ThemedText';
+import ChatList from '@/features/chat/components/ChatList';
+import CustomStatusBar from '@/components/CustomStatusBar';
+import {IconSymbol} from '@/components/ui/IconSymbol/IconSymbol';
+import UserListItem from '@/features/users/components/UserListItem';
 
 export default function ChatsScreen() {
   const navigator = useNavigation<any>();
@@ -20,11 +22,13 @@ export default function ChatsScreen() {
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
 
   // Communication with server layer.
-  const {chats, createChat} = useChatsServer();
+  const {createChat} = useChatsServer();
 
   // Communication with UI store.
   const currentUser = useUserStore((state) => state.currentUser);
   const users = useUserStore((state) => state.users);
+  const switchTheme = useUIStore((state) => state.switchTheme);
+  const isDarkMode = useUIStore((state) => state.isDarkMode);
 
   const toggleUserSelection = (userId: string) => {
     if (selectedUsers.includes(userId)) {
@@ -44,31 +48,24 @@ export default function ChatsScreen() {
     }
   };
 
-  const renderEmptyComponent = () => (
-    <ThemedView style={styles.emptyContainer}>
-      <ThemedText style={styles.emptyText}>No chats yet</ThemedText>
-      <ThemedText>Tap the + button to start a new conversation</ThemedText>
-    </ThemedView>
-  );
-
   return (
     <ThemedView style={styles.container}>
+      <CustomStatusBar />
       <ThemedView style={styles.header}>
+        <Switch
+          trackColor={{false: '#dadada5d', true: '#484848ff'}}
+          thumbColor={'#f4f3f4'}
+          ios_backgroundColor="#444444ff"
+          onValueChange={switchTheme}
+          value={isDarkMode}
+        />
         <ThemedText type="title">Chats</ThemedText>
         <Pressable style={styles.newChatButton} onPress={() => setModalVisible(true)}>
           <IconSymbol name="plus" size={24} color="#007AFF" />
         </Pressable>
       </ThemedView>
 
-      <FlatList
-        data={chats}
-        keyExtractor={(item) => item.id}
-        renderItem={({item}) => (
-          <ChatListItem chat={item} currentUserId={currentUser?.id || ''} users={users} />
-        )}
-        ListEmptyComponent={renderEmptyComponent}
-        contentContainerStyle={styles.listContainer}
-      />
+      <ChatList />
 
       <Modal
         animationType="slide"

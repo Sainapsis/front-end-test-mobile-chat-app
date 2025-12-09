@@ -1,17 +1,20 @@
 // Libs
-import React, {useEffect} from 'react';
-import {DarkTheme, DefaultTheme, ThemeProvider} from '@react-navigation/native';
-import {useFonts} from 'expo-font';
-import {Stack, useSegments, useRouter} from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import {StatusBar} from 'expo-status-bar';
 import 'react-native-reanimated';
+import {useFonts} from 'expo-font';
+import React, {useEffect} from 'react';
+import * as SplashScreen from 'expo-splash-screen';
+import {Stack, useSegments, useRouter} from 'expo-router';
+import {DrizzleStudioDevTool} from '@/database/DrizzleStudio';
+import {DarkTheme, DefaultTheme, ThemeProvider} from '@react-navigation/native';
 
 // Hooks
-import {useColorScheme} from '@/hooks/useColorScheme';
-import {AppProvider} from '@/hooks/AppContext';
-import {DrizzleStudioDevTool} from '@/database/DrizzleStudio';
+import {AppServerProvider} from '@/context/server/AppServerProvider';
 import {useUserStore} from '@/features/users/hooks/useUserStore';
+import {useUIStore} from '@/context/UI/hooks/useUIStore';
+
+// Components
+import CustomStatusBar from '@/components/CustomStatusBar';
+import {useUsersServer} from '@/features/users/hooks/useUsersServer';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -41,6 +44,10 @@ function RootLayoutNav() {
   // Call the hook unconditionally
   useProtectedRoute(isLoggedIn, loading);
 
+  // Always called so the users array is loaded, but in real life this shouldn't work like this
+  // instead it should either log the user and store its login data or access the login data from the localStorage.
+  useUsersServer();
+
   return (
     <>
       <Stack>
@@ -55,7 +62,8 @@ function RootLayoutNav() {
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const isDarkMode = useUIStore((state) => state.isDarkMode);
+
   const [loaded] = useFonts({
     SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
   });
@@ -71,11 +79,11 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AppProvider>
+    <ThemeProvider value={isDarkMode ? DarkTheme : DefaultTheme}>
+      <AppServerProvider>
         <RootLayoutNav />
-        <StatusBar style="auto" />
-      </AppProvider>
+        <CustomStatusBar />
+      </AppServerProvider>
     </ThemeProvider>
   );
 }

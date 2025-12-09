@@ -3,7 +3,7 @@ import {useCallback} from 'react';
 import {useInfiniteQuery} from '@tanstack/react-query';
 
 // Hooks
-import {useChatsDb} from '@/hooks/db';
+import {useChatsDb} from '@/database/hooks';
 import {useUserStore} from '@/features/users/hooks/useUserStore';
 
 // Interfaces and Types

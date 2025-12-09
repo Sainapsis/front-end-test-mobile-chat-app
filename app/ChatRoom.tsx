@@ -1,8 +1,7 @@
 // Libs
 import React, {useEffect} from 'react';
-import {View, StyleSheet, Pressable, KeyboardAvoidingView, Platform} from 'react-native';
 import {useLocalSearchParams, Stack, useRouter} from 'expo-router';
-import {StatusBar} from 'expo-status-bar';
+import {View, StyleSheet, Pressable, KeyboardAvoidingView, Platform} from 'react-native';
 
 // Context and Hooks
 import {useUserStore} from '@/features/users/hooks/useUserStore';
@@ -10,14 +9,14 @@ import {useChatsServer} from '@/features/chat/hooks/useChatsServer';
 import {useMessagesStore} from '@/features/messages/hooks/useMessagesStore';
 
 // Components
-import {ThemedText} from '@/components/ThemedText';
-import {ThemedView} from '@/components/ThemedView';
 import {Avatar} from '@/components/Avatar';
-import {IconSymbol} from '@/components/ui/IconSymbol';
-import MessageList from '@/features/messages/components/MessageList';
+import ThemedView from '@/components/ThemedView';
+import ThemedText from '@/components/ThemedText';
+import CustomStatusBar from '@/components/CustomStatusBar';
 import ChatInput from '@/features/chat/components/ChatInput';
+import {IconSymbol} from '@/components/ui/IconSymbol/IconSymbol';
+import MessageList from '@/features/messages/components/MessageList';
 
-// This should either be composed or hierarchized in order to be smaller and more readable.
 export default function ChatRoomScreen() {
   const {chatId} = useLocalSearchParams<{chatId: string}>();
   const router = useRouter();
@@ -58,9 +57,9 @@ export default function ChatRoomScreen() {
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
     >
-      <StatusBar style="auto" />
+      <CustomStatusBar />
       <Stack.Screen
         options={{
           headerTitle: () => (
@@ -73,7 +72,7 @@ export default function ChatRoomScreen() {
           ),
           headerLeft: () => (
             <Pressable onPress={() => router.back()}>
-              <IconSymbol name="chevron.left" size={24} color="#007AFF" />
+              <IconSymbol name="chevron.left" size={32} />
             </Pressable>
           ),
         }}
@@ -88,6 +87,7 @@ export default function ChatRoomScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    marginBottom: 20,
   },
   centerContainer: {
     flex: 1,

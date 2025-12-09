@@ -1,20 +1,33 @@
+// Libs
 import {Tabs} from 'expo-router';
 import React from 'react';
 import {Platform} from 'react-native';
 
+// Components
 import {HapticTab} from '@/components/HapticTab';
-import {IconSymbol} from '@/components/ui/IconSymbol';
+import {IconSymbol} from '@/components/ui/IconSymbol/IconSymbol';
 import TabBarBackground from '@/components/ui/TabBarBackground';
-import {Colors} from '@/constants/Colors';
-import {useColorScheme} from '@/hooks/useColorScheme';
+
+// Hooks
+import {useUIStore} from '@/context/UI/hooks/useUIStore';
+
+// Enums and constants
+import {Themes} from '@/context/UI/enums/Themes';
+import {CustomColors} from '@/constants/CustomColors';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const currentTheme = useUIStore((state) => state.currentTheme);
+  const isDarkMode = currentTheme === Themes.DARK;
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: isDarkMode
+          ? CustomColors.dark.tabBarActiveColor
+          : CustomColors.light.tabBarActiveColor,
+        tabBarInactiveTintColor: isDarkMode
+          ? CustomColors.dark.tabBarInactiveColor
+          : CustomColors.light.tabBarInactiveColor,
         headerShown: false,
         tabBarButton: HapticTab,
         tabBarBackground: TabBarBackground,
